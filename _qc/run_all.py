@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""仓库门禁（触发冒烟）：对已落盘的子幕与幕级件逐一跑 check.py；任何一篇 FAIL 即非零退出。
+"""仓库门禁：对 00_正文/ 里已落盘的每一篇（子幕＋幕级件）逐一跑 check.py；任何一篇 FAIL 即非零退出。
+
+- 正文目录：仓库根 `00_正文/`（2026-12-19 由 中国史写作/02_子幕正文 与 03_幕级件 上移合并）
+- 门：子幕 `--min-hanzi 8000`；幕级件（文件名含「幕级件」）`--min-hanzi 0`
+- 版本串：v168
 
 用法：
     python _qc/run_all.py
@@ -13,8 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent                       # 仓库根（唯物辩证法写史工程/）
 CHK = HERE / "check.py"
-SUB = BASE / "中国史写作" / "02_子幕正文"
-MU = BASE / "中国史写作" / "03_幕级件"
+WEN = BASE / "00_正文"
 VER = "v168"
 
 
@@ -25,16 +28,18 @@ def check_one(p, minz):
     return r.returncode, (tail[-1] if tail else "(无结果行)")
 
 
+def minz_of(p):
+    return 0 if "幕级件" in p.stem else 8000
+
+
 def main():
     n = 0
     fails = 0
-    for d, minz in ((SUB, 8000), (MU, 0)):
-        if not d.is_dir():
-            continue
-        for p in sorted(d.glob("*.md")):
+    if WEN.is_dir():
+        for p in sorted(WEN.glob("*.md")):
             if p.name.lower() == "readme.md":
                 continue
-            code, tail = check_one(p, minz)
+            code, tail = check_one(p, minz_of(p))
             n += 1
             print("%s  %s  %s" % ("OK  " if code == 0 else "FAIL", p.name, tail))
             if code != 0:

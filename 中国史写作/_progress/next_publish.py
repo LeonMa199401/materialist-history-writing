@@ -5,11 +5,11 @@
 用法（在 中国史写作/ 目录下）：
     python _progress/next_publish.py            # JSON：下一件 + 进度
     python _progress/next_publish.py --write    # 另写 _progress/部四上线进度.md
-    python _progress/next_publish.py --verify 02_子幕正文/部四_M01-01_太平道与黄巾.md
+    python _progress/next_publish.py --verify ../00_正文/部四_M01-01_太平道与黄巾.md
 
 规则：
   顺序   = 13 工程 01_子幕总表_117子幕.md 的行序
-  已上线 = 02_子幕正文/部四_<code>_*.md 存在
+  已上线 = 00_正文/部四_<code>_*.md 存在（00_正文 在仓库根，2026-12-19 上移）
   源稿   = 分幕深析层/13_魏晋南北朝工程/02_子幕正文/<M01_01_...>.md
 """
 import datetime
@@ -25,7 +25,7 @@ WROOT = CHINA.parent                             # 唯物辩证法写史工程
 WS = WROOT.parent                                # 网络互喷
 SRC_DIR = WS / "分幕深析层" / "13_魏晋南北朝工程" / "02_子幕正文"
 ZB = WS / "分幕深析层" / "13_魏晋南北朝工程" / "01_子幕总表_117子幕.md"
-OUT_DIR = CHINA / "02_子幕正文"
+OUT_DIR = WROOT / "00_正文"       # 仓库根 00_正文（2026-12-19 由 中国史写作/02_子幕正文 上移）
 PROG = HERE / "部四上线进度.md"
 CHK = WROOT / "_qc" / "check.py"
 BAD = ("\u8001\u90ed", "\u9053\u957f", "民间讲者", "星雨", "锐哥", "面包人", "皮卡玖", "sswww", "风起地")  # 前两项为原稿两处个人称谓（转义写出，公开仓库不显式出现）

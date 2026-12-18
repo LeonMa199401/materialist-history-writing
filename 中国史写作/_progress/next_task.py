@@ -10,8 +10,8 @@
 规则：
   只算 部五 / 部六 / 部八（部一—三 沿用 09 成稿；部四 13 已完；部七 14 工程由原线在跑）
   顺序：部五 → 部六 → 部八；部内按总表顺序
-  子幕文件：02_子幕正文/部X_MYY-ZZ_<短标题>.md
-  幕级件：  03_幕级件/部X_MYY_幕级件.md
+  子幕文件：00_正文/部X_MYY-ZZ_<短标题>.md（00_正文 在仓库根）
+  幕级件：  00_正文/部X_MYY_幕级件.md（与子幕同一目录，文件名含「幕级件」）
   每幕开写前先出该幕幕级件：若下一子幕所在幕无幕级件 → next.kind = 幕级件
 """
 import json
@@ -23,8 +23,8 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent.parent
 ROOTW = BASE.parents[1]
 MASTER = BASE / "01_全史子幕总表_628子幕.md"
-SUB_DIR = BASE / "02_子幕正文"
-MU_DIR = BASE / "03_幕级件"
+REPO = BASE.parent                     # 仓库根（唯物辩证法写史工程/）
+SUB_DIR = REPO / "00_正文"             # 正文目录：子幕＋幕级件同目录（2026-12-19 上移合并）
 PROG = BASE / "_progress" / "进度.md"
 WANT = ("五", "六", "八")
 BU_NAMES = {"五": "隋唐五代", "六": "宋辽夏金元", "八": "当代"}
@@ -62,16 +62,17 @@ def short_title(title):
 
 def scan():
     done = set()
+    mud = set()
     if SUB_DIR.is_dir():
         for p in SUB_DIR.iterdir():
+            if p.suffix != ".md":
+                continue
             m = re.match(r"^部([五六八])_(M\d{2}-\d{2})_", p.name)
-            if m and p.suffix == ".md":
+            if m:
                 done.add((m.group(1), m.group(2)))
-    mud = set()
-    if MU_DIR.is_dir():
-        for p in MU_DIR.iterdir():
-            m = re.match(r"^部([五六八])_(M\d{2})_", p.name)
-            if m and p.suffix == ".md":
+                continue
+            m = re.match(r"^部([五六八])_(M\d{2})_幕级件\.md$", p.name)
+            if m:
                 mud.add((m.group(1), m.group(2)))
     return done, mud
 
@@ -108,11 +109,11 @@ def main():
         if key not in mud:
             nxt = {"kind": "幕级件", "bu": s["bu"], "mu": s["mu"],
                    "mu_title": mu_meta.get(key, {}).get("name", ""),
-                   "file": "03_幕级件/部%s_%s_幕级件.md" % (s["bu"], s["mu"])}
+                   "file": "00_正文/部%s_%s_幕级件.md" % (s["bu"], s["mu"])}
         else:
             nxt = {"kind": "子幕", "bu": s["bu"], "mu": s["mu"], "code": s["code"],
                    "year": s["year"], "title": s["title"], "yaohai": s["yaohai"],
-                   "file": "02_子幕正文/部%s_%s_%s.md" % (s["bu"], s["code"], short_title(s["title"]))}
+                   "file": "00_正文/部%s_%s_%s.md" % (s["bu"], s["code"], short_title(s["title"]))}
 
     out = {
         "date": datetime.date.today().isoformat(),
