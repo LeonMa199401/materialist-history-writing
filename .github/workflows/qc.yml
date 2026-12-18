@@ -1,6 +1,7 @@
 name: qc
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - '中国史写作/02_子幕正文/**'
