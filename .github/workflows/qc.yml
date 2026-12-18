@@ -1,0 +1,24 @@
+name: qc
+
+on:
+  push:
+    paths:
+      - '中国史写作/02_子幕正文/**'
+      - '中国史写作/03_幕级件/**'
+      - '_qc/**'
+  pull_request:
+    paths:
+      - '中国史写作/02_子幕正文/**'
+      - '中国史写作/03_幕级件/**'
+      - '_qc/**'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run delivery gate (check.py) on every landed piece
+        run: python _qc/run_all.py
