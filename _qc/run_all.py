@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""仓库门禁：对已落盘的子幕与幕级件逐一跑 check.py；任何一篇 FAIL 即非零退出。
+"""仓库门禁（触发冒烟）：对已落盘的子幕与幕级件逐一跑 check.py；任何一篇 FAIL 即非零退出。
 
 用法：
     python _qc/run_all.py
