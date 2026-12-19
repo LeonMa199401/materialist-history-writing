@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""仓库门禁：对 00_正文/ 里已落盘的每一篇（子幕＋幕级件）逐一跑 check.py；任何一篇 FAIL 即非零退出。
+"""仓库门禁：对 00_正文/ 下（部→幕 文件夹内）已落盘的每一篇（子幕＋幕级件）逐一跑 check.py；任何一篇 FAIL 即非零退出。
 
-- 正文目录：仓库根 `00_正文/`（2026-12-19 由 中国史写作/02_子幕正文 与 03_幕级件 上移合并）
+- 正文目录：仓库根 `00_正文/部X_部名/MYY_幕名/`（2026-12-19 建骨架；各级 README.md 跳过）
 - 门：子幕 `--min-hanzi 8000`；幕级件（文件名含「幕级件」）`--min-hanzi 0`
 - 版本串：v168
 
@@ -36,12 +36,12 @@ def main():
     n = 0
     fails = 0
     if WEN.is_dir():
-        for p in sorted(WEN.glob("*.md")):
+        for p in sorted(WEN.rglob("*.md")):
             if p.name.lower() == "readme.md":
                 continue
             code, tail = check_one(p, minz_of(p))
             n += 1
-            print("%s  %s  %s" % ("OK  " if code == 0 else "FAIL", p.name, tail))
+            print("%s  %s  %s" % ("OK  " if code == 0 else "FAIL", p.relative_to(WEN).as_posix(), tail))
             if code != 0:
                 fails += 1
     print("checked %d file(s), %d fail" % (n, fails))

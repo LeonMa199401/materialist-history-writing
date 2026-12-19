@@ -10,8 +10,8 @@
 规则：
   只算 部五 / 部六 / 部八（部一—三 沿用 09 成稿；部四 13 已完；部七 14 工程由原线在跑）
   顺序：部五 → 部六 → 部八；部内按总表顺序
-  子幕文件：00_正文/部X_MYY-ZZ_<短标题>.md（00_正文 在仓库根）
-  幕级件：  00_正文/部X_MYY_幕级件.md（与子幕同一目录，文件名含「幕级件」）
+  子幕文件：00_正文/部X_部名/MYY_幕名/部X_MYY-ZZ_<短标题>.md（部→幕 文件夹，00_正文 在仓库根）
+  幕级件：  00_正文/部X_部名/MYY_幕名/部X_MYY_幕级件.md（与子幕同一幕文件夹，文件名含「幕级件」）
   每幕开写前先出该幕幕级件：若下一子幕所在幕无幕级件 → next.kind = 幕级件
 """
 import json
@@ -24,7 +24,7 @@ BASE = Path(__file__).resolve().parent.parent
 ROOTW = BASE.parents[1]
 MASTER = BASE / "01_全史子幕总表_628子幕.md"
 REPO = BASE.parent                     # 仓库根（唯物辩证法写史工程/）
-SUB_DIR = REPO / "00_正文"             # 正文目录：子幕＋幕级件同目录（2026-12-19 上移合并）
+SUB_DIR = REPO / "00_正文"             # 正文根：部X_部名/MYY_幕名/ 两层（2026-12-19 建骨架）
 PROG = BASE / "_progress" / "进度.md"
 WANT = ("五", "六", "八")
 BU_NAMES = {"五": "隋唐五代", "六": "宋辽夏金元", "八": "当代"}
@@ -64,8 +64,8 @@ def scan():
     done = set()
     mud = set()
     if SUB_DIR.is_dir():
-        for p in SUB_DIR.iterdir():
-            if p.suffix != ".md":
+        for p in SUB_DIR.rglob("*.md"):
+            if p.name.lower() == "readme.md":
                 continue
             m = re.match(r"^部([五六八])_(M\d{2}-\d{2})_", p.name)
             if m:
@@ -87,6 +87,15 @@ def live14():
         return None
 
 
+def wen_dir(bu, mu):
+    """00_正文/部X_部名/MYY_幕名 目录；找不到返回 None。"""
+    for bd in sorted(SUB_DIR.glob("部%s_*" % bu)):
+        for md in sorted(bd.glob(mu + "_*")):
+            if md.is_dir():
+                return md
+    return None
+
+
 def main():
     subs, mu_meta, bus = load_master()
     done, mud = scan()
@@ -106,14 +115,18 @@ def main():
     if missing:
         s = missing[0]
         key = (s["bu"], s["mu"])
+        md = wen_dir(s["bu"], s["mu"])
+        if md is None:
+            raise SystemExit("找不到幕文件夹：00_正文/部%s_*/%s_*（先跑 中国史写作/_build_structure.py）" % (s["bu"], s["mu"]))
+        rel = md.relative_to(REPO).as_posix()
         if key not in mud:
             nxt = {"kind": "幕级件", "bu": s["bu"], "mu": s["mu"],
                    "mu_title": mu_meta.get(key, {}).get("name", ""),
-                   "file": "00_正文/部%s_%s_幕级件.md" % (s["bu"], s["mu"])}
+                   "file": "%s/部%s_%s_幕级件.md" % (rel, s["bu"], s["mu"])}
         else:
             nxt = {"kind": "子幕", "bu": s["bu"], "mu": s["mu"], "code": s["code"],
                    "year": s["year"], "title": s["title"], "yaohai": s["yaohai"],
-                   "file": "00_正文/部%s_%s_%s.md" % (s["bu"], s["code"], short_title(s["title"]))}
+                   "file": "%s/部%s_%s_%s.md" % (rel, s["bu"], s["code"], short_title(s["title"]))}
 
     out = {
         "date": datetime.date.today().isoformat(),
