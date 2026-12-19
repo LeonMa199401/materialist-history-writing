@@ -61,6 +61,17 @@ def main():
         print("没有已跟踪文件")
         return 2
 
+    # 暂缓清单：部八逐日上线期间，整树推送跳过《中国史写作/_progress/部八上线暂缓清单.txt》里的路径，
+    # 免得把本地已完稿、但还没到日子的部八件一次带上 GitHub（由 next_publish_babu.py 每日单件推送）。
+    hold = ROOT / "中国史写作" / "_progress" / "部八上线暂缓清单.txt"
+    if hold.exists():
+        held = {l.strip() for l in hold.read_text(encoding="utf-8").splitlines()
+                if l.strip() and not l.startswith("#")}
+        skipped = [p for p in files if p in held]
+        files = [p for p in files if p not in held]
+        if skipped:
+            print("暂缓 %d 件（见 中国史写作/_progress/部八上线暂缓清单.txt）" % len(skipped))
+
     r = run(["gh", "api", "repos/%s/%s/git/ref/heads/main" % (owner, repo)])
     if r.returncode != 0:
         readme = ROOT / "README.md"

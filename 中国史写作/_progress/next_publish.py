@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""部四（魏晋南北朝 · 13 工程 117 子幕）GitHub 上线：进度、下一件、单篇质检。
+"""部四（魏晋南北朝 · 13 工程：117 子幕 ＋ 13 幕级件 ＝ 130 件）GitHub 上线：进度、下一件、单篇质检。
 
-用法（在 中国史写作/ 目录下）：
-    python _progress/next_publish.py            # JSON：下一件 + 进度
-    python _progress/next_publish.py --write    # 另写 _progress/部四上线进度.md
-    python _progress/next_publish.py --verify ../唯物辩证法讲中国史-正文/部四_魏晋南北朝/M01_汉末州郡化/部四_M01-01_太平道与黄巾.md
+用法（cwd＝仓库根，或 中国史写作/）：
+    python 中国史写作/_progress/next_publish.py            # JSON：下一件 + 进度
+    python 中国史写作/_progress/next_publish.py --write    # 另写 中国史写作/_progress/部四上线进度.md
+    python 中国史写作/_progress/next_publish.py --verify <上线稿路径>
+    python 中国史写作/_progress/next_publish.py --materialize [Mxx] [--out <路径>]
+        # 幕级件专用：按固定规则生成上线稿（H1 改写、v166→v168、缺「参考信息」章者补《部四幕级件_参考信息补/Mxx.md》）
 
 规则：
-  顺序   = 13 工程 01_子幕总表_117子幕.md 的行序
-  已上线 = 唯物辩证法讲中国史-正文/部四_魏晋南北朝/MYY_<幕名>/部四_<code>_*.md 存在（部→幕 文件夹，见 中国史写作/_build_structure.py）
-  源稿   = 分幕深析层/13_魏晋南北朝工程/02_子幕正文/<M01_01_...>.md
+  顺序   = 逐幕：先该幕幕级件（01_幕级件/Mxx_*.md，幕之母本，先行），再该幕子幕（13 工程 01_子幕总表_117子幕.md 行序）
+  已上线 = 唯物辩证法讲中国史-正文/部四_魏晋南北朝/MYY_<幕名>/部四_<code>_*.md（子幕）
+           或 …/部四_Mxx_幕级件.md（幕级件）存在
+  源稿   = 分幕深析层/13_魏晋南北朝工程/02_子幕正文/<M01_01_...>.md（子幕）
+           分幕深析层/13_魏晋南北朝工程/01_幕级件/M01_汉末州郡化.md（幕级件）
 """
 import datetime
 import json
@@ -24,10 +28,12 @@ CHINA = HERE.parent                              # 中国史写作
 WROOT = CHINA.parent                             # 唯物辩证法写史工程
 WS = WROOT.parent                                # 网络互喷
 SRC_DIR = WS / "分幕深析层" / "13_魏晋南北朝工程" / "02_子幕正文"
+MU_SRC_DIR = WS / "分幕深析层" / "13_魏晋南北朝工程" / "01_幕级件"
 ZB = WS / "分幕深析层" / "13_魏晋南北朝工程" / "01_子幕总表_117子幕.md"
-OUT_DIR = WROOT / "唯物辩证法讲中国史-正文"       # 仓库根 唯物辩证法讲中国史-正文（部 → 幕 两层文件夹；2026-12-19 建骨架）
+OUT_DIR = WROOT / "唯物辩证法讲中国史-正文"       # 仓库根 唯物辩证法讲中国史-正文（部 → 幕 两层文件夹）
 BU_DIR = OUT_DIR / "部四_魏晋南北朝"
 PROG = HERE / "部四上线进度.md"
+REF_SUPP = HERE / "部四幕级件_参考信息补"        # M12.md / M13.md：体例变例的幕级件补「参考信息」章用
 CHK = WROOT / "_qc" / "check.py"
 BAD = ("\u8001\u90ed", "\u9053\u957f", "民间讲者", "星雨", "锐哥", "面包人", "皮卡玖", "sswww", "风起地")  # 前两项为原稿两处个人称谓（转义写出，公开仓库不显式出现）
 
@@ -49,18 +55,19 @@ def src_of(code):
     return m[0] if m else None
 
 
+def mu_src_of(mu):
+    m = sorted(MU_SRC_DIR.glob(mu + "_*.md"))
+    return m[0] if m else None
+
+
 def short_of(src):
     stem = src.stem                      # M01_01_太平道与黄巾
     parts = stem.split("_", 2)
     return parts[2] if len(parts) == 3 else stem
 
 
-def published_of(code):
-    return sorted(OUT_DIR.glob("部四_*/*/部四_%s_*.md" % code))
-
-
 def mu_dir_of(code):
-    """该子幕所在幕的文件夹（M01_汉末州郡化 之类）。"""
+    """该件所在幕的文件夹（M01_汉末州郡化 之类）。"""
     mu = code.split("-")[0]
     cands = sorted(BU_DIR.glob(mu + "_*"))
     if not cands:
@@ -68,10 +75,103 @@ def mu_dir_of(code):
     return cands[0]
 
 
+def year_of_mu(src):
+    if not src:
+        return ""
+    h = src.read_bytes().decode("utf-8").split("\n")[0]
+    m = re.search(r"（([0-9]+—[0-9]+)）", h)
+    return m.group(1) if m else ""
+
+
+def read_seq():
+    """130 件：逐幕 幕级件（幕之母本，先行）→ 子幕（按总表行序）。"""
+    rows = read_zb()
+    seq = []
+    seen = set()
+    for r in rows:
+        mu = r["code"].split("-")[0]
+        if mu not in seen:
+            seen.add(mu)
+            ms = mu_src_of(mu)
+            mud = mu_dir_of(mu)
+            seq.append(dict(kind="幕级件", code=mu, year=year_of_mu(ms), title=mud.name[4:],
+                            yaohai="", mu=mu))
+        seq.append(dict(kind="子幕", code=r["code"], year=r["year"], title=r["title"],
+                        yaohai=r["yaohai"], mu=mu))
+    return seq
+
+
+def published_of(it):
+    if it["kind"] == "幕级件":
+        return sorted(OUT_DIR.glob("部四_*/*/部四_%s_幕级件.md" % it["code"]))
+    return sorted(OUT_DIR.glob("部四_*/*/部四_%s_*.md" % it["code"]))
+
+
+def fill_paths(it):
+    dst_dir = mu_dir_of(it["code"])
+    if it["kind"] == "幕级件":
+        s = mu_src_of(it["code"])
+        it["src"] = str(s) if s else ""
+        it["short"] = "幕级件"
+        it["dst"] = str(dst_dir / ("部四_%s_幕级件.md" % it["code"]))
+    else:
+        s = src_of(it["code"])
+        it["src"] = str(s) if s else ""
+        it["short"] = short_of(s) if s else it["title"]
+        it["dst"] = str(dst_dir / ("部四_%s_%s.md" % (it["code"], it["short"])))
+    return it
+
+
+def scan():
+    seq = read_seq()
+    pub = [it for it in seq if published_of(it)]
+    nxt = None
+    for it in seq:
+        if not published_of(it):
+            fill_paths(it)
+            nxt = it
+            break
+    return seq, pub, nxt
+
+
+def materialize(code=None, out=None):
+    """幕级件上线稿：H1 改写 + v166→v168 + 体例变例补「参考信息」章（若源稿缺）。"""
+    seq, pub, nxt = scan()
+    if code is None:
+        if not nxt or nxt["kind"] != "幕级件":
+            raise SystemExit("--materialize 只做幕级件；当前下一件不是幕级件（%s）" % (nxt["kind"] if nxt else "done"))
+        it = nxt
+    else:
+        cand = [x for x in seq if x["kind"] == "幕级件" and x["code"] == code]
+        if not cand:
+            raise SystemExit("找不到幕级件：%s" % code)
+        it = fill_paths(dict(cand[0]))
+    src = Path(it["src"])
+    t = src.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    lines = t.split("\n")
+    m = re.match(r"^# 第(\d+)幕·(.+)：幕导言与幕级横剖\s*$", lines[0])
+    if m:
+        lines[0] = "# 部四·第%s幕·%s：幕级件" % (m.group(1), m.group(2))
+    else:
+        print("WARN: 源稿 H1 非标准式样，未改写：", lines[0][:60], file=sys.stderr)
+    t = "\n".join(lines).replace("v166", "v168")
+    if "## 参考信息" not in t:
+        add = REF_SUPP / (it["code"] + ".md")
+        if not add.exists():
+            raise SystemExit("源稿缺「参考信息」章，且没有补件：%s" % add)
+        t = t.rstrip("\n") + "\n\n" + add.read_bytes().decode("utf-8").strip() + "\n"
+    dst = Path(out) if out else Path(it["dst"])
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    dst.write_bytes(t.encode("utf-8"))
+    print("MATERIALIZED %s | %s | %d 字节" % (it["code"], dst, len(t.encode("utf-8"))))
+    return dst
+
+
 def verify(p):
     p = Path(p)
+    mu = "幕级件" in p.name
     ok = True
-    r = subprocess.run([sys.executable, str(CHK), str(p), "--min-hanzi", "8000", "--ver", "v168"],
+    r = subprocess.run([sys.executable, str(CHK), str(p), "--min-hanzi", "0" if mu else "8000", "--ver", "v168"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
     tail = [l for l in r.stdout.splitlines() if l.startswith("=== 结果")]
     print("check.py:", tail[-1] if tail else "(no result)")
@@ -79,35 +179,41 @@ def verify(p):
         ok = False
     t = p.read_bytes().decode("utf-8")
 
-    m = re.search(r"^## 具象化讲解[^\n]*$", t, re.M)
-    i0 = t.find("## 第〇步")
-    if not m:
-        print("FAIL: 缺少 `## 具象化讲解` 一节")
-        ok = False
-    elif not (i0 > m.start()):
-        print("FAIL: `## 具象化讲解` 不在 `## 第〇步` 之前")
-        ok = False
-    else:
-        sec = t[m.start():i0]
-        n = len(re.findall(r"[\u4e00-\u9fff]", sec))
-        print("具象化讲解: 位置 OK（第〇步之前）｜ 汉字 %d（要求 2,300—5,000）" % n)
-        if not (2300 <= n <= 5000):
-            ok = False
-    if len(re.findall(r"^## 具象化讲解", t, re.M)) != 1:
-        print("FAIL: `## 具象化讲解` 标题数 ≠ 1")
-        ok = False
-
     bad = [w for w in BAD if w in t]
     print("私人称谓残留:", bad if bad else "无")
     if bad:
         ok = False
 
-    need = ["## 第〇步", "## 导言", "## 第一编", "## 第二编", "## 第三编",
-            "## 参考信息", "【参考文献】", "【相关案例】", "【数据与政策来源】", "【说明】"]
-    miss = [x for x in need if x not in t]
-    print("必备区块缺项:", miss if miss else "无")
-    if miss:
-        ok = False
+    if mu:
+        need = ["## 参考信息", "【参考文献】", "【相关案例】", "【数据与政策来源】", "【说明】"]  # M12／M13 为体例变例，无「## 导言」节，故不列
+        miss = [x for x in need if x not in t]
+        print("幕级件（不写编年、无具象化讲解，不查具象化）｜必备区块缺项:", miss if miss else "无")
+        if miss:
+            ok = False
+    else:
+        m = re.search(r"^## 具象化讲解[^\n]*$", t, re.M)
+        i0 = t.find("## 第〇步")
+        if not m:
+            print("FAIL: 缺少 `## 具象化讲解` 一节")
+            ok = False
+        elif not (i0 > m.start()):
+            print("FAIL: `## 具象化讲解` 不在 `## 第〇步` 之前")
+            ok = False
+        else:
+            sec = t[m.start():i0]
+            n = len(re.findall(r"[\u4e00-\u9fff]", sec))
+            print("具象化讲解: 位置 OK（第〇步之前）｜ 汉字 %d（要求 2,300—5,000）" % n)
+            if not (2300 <= n <= 5000):
+                ok = False
+        if len(re.findall(r"^## 具象化讲解", t, re.M)) != 1:
+            print("FAIL: `## 具象化讲解` 标题数 ≠ 1")
+            ok = False
+        need = ["## 第〇步", "## 导言", "## 第一编", "## 第二编", "## 第三编",
+                "## 参考信息", "【参考文献】", "【相关案例】", "【数据与政策来源】", "【说明】"]
+        miss = [x for x in need if x not in t]
+        print("必备区块缺项:", miss if miss else "无")
+        if miss:
+            ok = False
 
     print("VERIFY:", "OK" if ok else "FAIL")
     return 0 if ok else 1
@@ -117,32 +223,35 @@ def main():
     if "--verify" in sys.argv:
         return verify(sys.argv[sys.argv.index("--verify") + 1])
 
-    rows = read_zb()
-    pub = 0
-    nxt = None
-    for r in rows:
-        hit = published_of(r["code"])
-        if hit:
-            pub += 1
-        elif nxt is None:
-            s = src_of(r["code"])
-            nxt = dict(r)
-            nxt["src"] = str(s) if s else ""
-            nxt["short"] = short_of(s) if s else r["title"]
-            nxt["dst"] = str(mu_dir_of(r["code"]) / ("部四_%s_%s.md" % (r["code"], nxt["short"])))
-    out = {"date": datetime.date.today().isoformat(), "total": len(rows), "published": pub,
+    if "--materialize" in sys.argv:
+        code = None
+        i = sys.argv.index("--materialize")
+        if i + 1 < len(sys.argv) and not sys.argv[i + 1].startswith("--"):
+            code = sys.argv[i + 1]
+        out = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else None
+        materialize(code, out)
+        return 0
+
+    seq, pub, nxt = scan()
+    out = {"date": datetime.date.today().isoformat(), "total": len(seq), "published": len(pub),
            "next": nxt if nxt else {"done": True}}
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
     if "--write" in sys.argv:
+        nsub = len([x for x in seq if x["kind"] == "子幕"])
+        nmu = len(seq) - nsub
+        psub = len([x for x in pub if x["kind"] == "子幕"])
+        pmu = len(pub) - psub
         L = ["# 部四 魏晋南北朝 · GitHub 上线进度（自动生成）\n",
-             "> 生成：%s｜命令：`python _progress/next_publish.py --write`\n" % out["date"],
-             "- 已上线 **%d / %d**" % (pub, len(rows))]
+             "> 生成：%s｜命令：`python 中国史写作/_progress/next_publish.py --write`\n" % out["date"],
+             "- 已上线 **%d / %d**（子幕 %d / %d ｜ 幕级件 %d / %d）" % (len(pub), len(seq), psub, nsub, pmu, nmu)]
         if nxt:
-            L.append("- **下一件**：`部四_%s_%s.md`（%s · %s · %s）" % (nxt["code"], nxt["short"], nxt["code"], nxt["year"], nxt["title"]))
+            nm = ("部四_%s_%s.md" % (nxt["code"], nxt["short"])) if nxt["kind"] == "子幕" else ("部四_%s_幕级件.md" % nxt["code"])
+            L.append("- **下一件**：`%s`（%s · %s · %s）" % (nm, nxt["kind"], nxt["code"], nxt["title"]))
             L.append("  - 源稿：`%s`" % nxt["src"])
+            L.append("  - 上线稿：`%s`" % nxt["dst"])
         else:
-            L.append("- 全部 117 篇已上线。")
+            L.append("- 全部 %d 件已上线（117 子幕＋13 幕级件）。" % len(seq))
         PROG.write_bytes(("\n".join(L) + "\n").encode("utf-8"))
         print("已写", PROG)
     return 0
