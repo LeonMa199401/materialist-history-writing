@@ -5,11 +5,11 @@
 用法（在 中国史写作/ 目录下）：
     python _progress/next_publish.py            # JSON：下一件 + 进度
     python _progress/next_publish.py --write    # 另写 _progress/部四上线进度.md
-    python _progress/next_publish.py --verify ../00_正文/部四_魏晋南北朝/M01_汉末州郡化/部四_M01-01_太平道与黄巾.md
+    python _progress/next_publish.py --verify ../唯物辩证法讲中国史-正文/部四_魏晋南北朝/M01_汉末州郡化/部四_M01-01_太平道与黄巾.md
 
 规则：
   顺序   = 13 工程 01_子幕总表_117子幕.md 的行序
-  已上线 = 00_正文/部四_魏晋南北朝/MYY_<幕名>/部四_<code>_*.md 存在（部→幕 文件夹，见 中国史写作/_build_structure.py）
+  已上线 = 唯物辩证法讲中国史-正文/部四_魏晋南北朝/MYY_<幕名>/部四_<code>_*.md 存在（部→幕 文件夹，见 中国史写作/_build_structure.py）
   源稿   = 分幕深析层/13_魏晋南北朝工程/02_子幕正文/<M01_01_...>.md
 """
 import datetime
@@ -25,7 +25,7 @@ WROOT = CHINA.parent                             # 唯物辩证法写史工程
 WS = WROOT.parent                                # 网络互喷
 SRC_DIR = WS / "分幕深析层" / "13_魏晋南北朝工程" / "02_子幕正文"
 ZB = WS / "分幕深析层" / "13_魏晋南北朝工程" / "01_子幕总表_117子幕.md"
-OUT_DIR = WROOT / "00_正文"       # 仓库根 00_正文（部 → 幕 两层文件夹；2026-12-19 建骨架）
+OUT_DIR = WROOT / "唯物辩证法讲中国史-正文"       # 仓库根 唯物辩证法讲中国史-正文（部 → 幕 两层文件夹；2026-12-19 建骨架）
 BU_DIR = OUT_DIR / "部四_魏晋南北朝"
 PROG = HERE / "部四上线进度.md"
 CHK = WROOT / "_qc" / "check.py"

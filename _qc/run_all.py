@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""仓库门禁：对 00_正文/ 下（部→幕 文件夹内）已落盘的每一篇（子幕＋幕级件）逐一跑 check.py；任何一篇 FAIL 即非零退出。
+"""仓库门禁：对 唯物辩证法讲中国史-正文/ 下（部→幕 文件夹内）已落盘的每一篇（子幕＋幕级件）逐一跑 check.py；任何一篇 FAIL 即非零退出。
 
-- 正文目录：仓库根 `00_正文/部X_部名/MYY_幕名/`（2026-12-19 建骨架；各级 README.md 跳过）
+- 正文目录：仓库根 `唯物辩证法讲中国史-正文/部X_部名/MYY_幕名/`（2026-12-19 建骨架；各级 README.md 跳过）
 - 门：子幕 `--min-hanzi 8000`；幕级件（文件名含「幕级件」）`--min-hanzi 0`
 - 版本串：v168
 
@@ -17,7 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent                       # 仓库根（唯物辩证法写史工程/）
 CHK = HERE / "check.py"
-WEN = BASE / "00_正文"
+WEN = BASE / "唯物辩证法讲中国史-正文"
 VER = "v168"
 
 
