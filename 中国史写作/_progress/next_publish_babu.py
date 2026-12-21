@@ -11,7 +11,7 @@
 
 规则：
   顺序   ＝ 幕目录 M01…M09；每幕先子幕（Mxx-01…），子幕齐后接幕级件（部八_Mxx_幕级件.md）
-  已上线 ＝ GitHub main 的 git 树里存在 `唯物辩证法讲中国史-正文/部八_当代/<幕>/<件>.md`（以远端实况为唯一真相）
+  已上线 ＝ GitHub main 的 git 树里存在 `articles/部八_当代/<幕>/<件>.md`（以远端实况为唯一真相）
   推送   ＝ GitHub Git Data API：以远端现有树为 base_tree，只加这一件成新 commit 并快进 main。
            （不整树覆盖：本地 66 件早已全部完稿并提交，整树推送会把未到期件一次带上去。）
   暂缓   ＝ 每次 --publish 成功后按远端实况重写《部八上线暂缓清单.txt》；
@@ -35,11 +35,11 @@ except Exception:
 HERE = Path(__file__).resolve().parent          # 中国史写作/_progress
 CHINA = HERE.parent                              # 中国史写作
 WROOT = CHINA.parent                             # 唯物辩证法写史工程
-OUT_DIR = WROOT / "唯物辩证法讲中国史-正文" / "部八_当代"
+OUT_DIR = WROOT / "articles" / "部八_当代"
 PROG = HERE / "部八上线进度.md"
 HOLD = HERE / "部八上线暂缓清单.txt"
 CHK = WROOT / "_qc" / "check.py"
-REPO_PREFIX = "唯物辩证法讲中国史-正文/部八_当代/"
+REPO_PREFIX = "articles/部八_当代/"
 
 
 def run(cmd):

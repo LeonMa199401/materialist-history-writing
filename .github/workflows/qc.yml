@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '唯物辩证法讲中国史-正文/**'
+      - 'articles/**'
       - '_qc/**'
   pull_request:
     paths:
-      - '唯物辩证法讲中国史-正文/**'
+      - 'articles/**'
       - '_qc/**'
 
 jobs:

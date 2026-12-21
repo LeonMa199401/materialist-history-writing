@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""生成 唯物辩证法讲中国史-正文/ 的「部 → 幕」目录骨架与各级 README（结构展示）。
+"""生成 articles/ 的「部 → 幕」目录骨架与各级 README（结构展示）。
 
 读 `01_全史子幕总表_628子幕.md` →
-  唯物辩证法讲中国史-正文/部X_部名/README.md            部总览（幕表：幕号｜幕名｜时段｜子幕数｜母口）
-  唯物辩证法讲中国史-正文/部X_部名/MYY_幕名/README.md     幕页（本幕子幕表：子幕号｜年份｜标题｜结构要害）
+  articles/部X_部名/README.md            部总览（幕表：幕号｜幕名｜时段｜子幕数｜母口）
+  articles/部X_部名/MYY_幕名/README.md     幕页（本幕子幕表：子幕号｜年份｜标题｜结构要害）
 
 可重复运行：只写各级 README，不动任何正文文件（.md 正文按子幕号命名，人写好后放同目录即可）。
 用法（仓库根）：python 中国史写作/_build_structure.py
@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent            # 中国史写作/
 REPO = HERE.parent                                # 仓库根
 MASTER = HERE / "01_全史子幕总表_628子幕.md"
-WEN = REPO / "唯物辩证法讲中国史-正文"
+WEN = REPO / "articles"
 
 NOTE = {
     "一": "成稿 · 09 工程（沿用 09 原体·六线；正文不在本仓库——D2：先沿用、重拆列二期）",
@@ -120,7 +120,7 @@ def mu_readme(b, m):
         L.append("| %s | %s | %s | %s |" % (r[0], r[1], r[2], r[3]))
     L.append("")
     L.append("> 已上线 / 已写的篇章＝本目录下的 `.md` 正文文件（如 `部%s_%s-01_…md`）；`README.md` 是本页。" % (b["num"], m["mu"]))
-    L.append("> 读法见 [`唯物辩证法讲中国史-正文/README.md`](../../README.md) 与 [`部%s` 总览](../README.md)；母表：[`01_全史子幕总表_628子幕.md`](../../../中国史写作/01_全史子幕总表_628子幕.md)。" % b["num"])
+    L.append("> 读法见 [`articles/README.md`](../../README.md) 与 [`部%s` 总览](../README.md)；母表：[`01_全史子幕总表_628子幕.md`](../../../中国史写作/01_全史子幕总表_628子幕.md)。" % b["num"])
     L.append("")
     return "\n".join(L)
 
