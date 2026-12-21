@@ -174,7 +174,7 @@ def progress_block(doc, pub, today):
                          % (x.get("date") or "—", x["code"], short, x["path"], x["bu"], x["bu_name"],
                             x["mu_name"], format(x["han"], ",")))
     lines.append("")
-    lines.append("最近 14 条列在上面；完整台账（196 条逐条日期）见 [PROGRESS.md](PROGRESS.md)，篇目索引见 [data/index.json](data/index.json)。")
+    lines.append("最近 14 条列在上面；完整台账（逐条日期）见 [PROGRESS.md](PROGRESS.md)，篇目索引见 [data/index.json](data/index.json)。")
     return "\n".join(lines) + "\n"
 
 
