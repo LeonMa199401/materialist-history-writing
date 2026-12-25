@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>部一·部二·部三 二期重拆 · 进度看板</title>
+<style>
+  :root{
+    --navy:#1B2A4A; --navy2:#2A3C63; --gold:#D4A943; --gold-l:#F3E3B8;
+    --bg:#F5F6F8; --card:#FFFFFF; --line:#E3E6EC; --ink:#1F2430; --mute:#6B7280;
+    --ok:#2F7D5B; --run:#B8860B; --wait:#9AA1AC; --soft:#EEF1F6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    font-size:14px;line-height:1.6;}
+  a{color:inherit}
+
+  /* header */
+  header{background:linear-gradient(135deg,var(--navy) 0%,#243761 70%,#2E4370 100%);
+    color:#fff;padding:28px 36px 24px;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;
+    border-radius:50%;background:radial-gradient(circle,rgba(212,169,67,.28),transparent 65%)}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--gold);font-weight:600}
+  h1{margin:6px 0 4px;font-size:24px;font-weight:700;letter-spacing:.02em}
+  .sub{color:#C9D2E6;font-size:13px}
+  .chips{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.25);
+    color:#E7ECF7;background:rgba(255,255,255,.06)}
+  .chip.gold{border-color:var(--gold);color:var(--gold);background:rgba(212,169,67,.10)}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 36px 60px}
+
+  /* stat tiles */
+  .stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:-34px;position:relative;z-index:2}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
+    box-shadow:0 2px 8px rgba(27,42,74,.06)}
+  .stat .v{font-size:26px;font-weight:700;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+  .stat .v small{font-size:13px;font-weight:500;color:var(--mute)}
+  .stat .k{font-size:12px;color:var(--mute);margin-top:2px}
+  .stat.accent{border-top:3px solid var(--gold)}
+
+  section{margin-top:28px}
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin:0 0 12px}
+  .sec-h h2{font-size:17px;margin:0;color:var(--navy)}
+  .sec-h .tag{font-size:12px;color:var(--mute)}
+
+  /* overall bar */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+  .bigbar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden;display:flex}
+  .bigbar i{display:block;height:100%}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mute)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start}
+  .step .no{flex:0 0 22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;display:flex;
+    align-items:center;justify-content:center;background:var(--soft);color:var(--mute);margin-top:1px}
+  .step .t{font-size:13px;font-weight:600;color:var(--ink)}
+  .step .d{font-size:11.5px;color:var(--mute);margin-top:1px}
+  .step.done{border-color:#BFDCCB;background:#F3FAF6}
+  .step.done .no{background:var(--ok);color:#fff}
+  .step.run{border-color:var(--gold);background:#FDF8EA}
+  .step.run .no{background:var(--gold);color:#fff}
+
+  /* bu section */
+  .bu-head{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;
+    border-radius:10px 10px 0 0;padding:10px 16px}
+  .bu-head .nm{font-weight:700;font-size:15px}
+  .bu-head .meta{font-size:12px;color:#C9D2E6;margin-left:auto;font-variant-numeric:tabular-nums}
+  .bu-body{background:var(--card);border:1px solid var(--line);border-top:none;border-radius:0 0 10px 10px;
+    padding:14px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:10px}
+  .mu{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;position:relative}
+  .mu .top{display:flex;align-items:center;gap:8px}
+  .mu .code{font-family:Consolas,Menlo,monospace;font-size:12px;font-weight:700;color:var(--navy);
+    background:var(--soft);padding:1px 6px;border-radius:5px}
+  .mu .n{margin-left:auto;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+  .mu .name{font-size:13.5px;font-weight:600;margin:6px 0 2px;line-height:1.45}
+  .mu .per{font-size:11.5px;color:var(--mute)}
+  .mu .bar{height:5px;border-radius:3px;background:var(--soft);margin-top:8px;overflow:hidden}
+  .mu .bar i{display:block;height:100%;background:var(--gold);width:0}
+  .mu .foot{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .pill{font-size:10.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:#FAFBFC}
+  .pill.w{color:var(--wait)}
+  .pill.src{font-family:Consolas,Menlo,monospace}
+  .pill.d{color:#fff;background:var(--ok);border-color:var(--ok)}
+  .pill.r{color:#7a5a00;background:#FDF3D6;border-color:#E8CF87}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:13px;vertical-align:top}
+  th{background:#F8F9FB;color:var(--navy);font-weight:600;font-size:12.5px}
+  tr:last-child td{border-bottom:none}
+  .yes{color:var(--ok);font-weight:600}
+  .hot{color:var(--run);font-weight:600}
+
+  footer{margin-top:32px;color:var(--mute);font-size:12px;line-height:1.9;border-top:1px dashed var(--line);padding-top:14px}
+  @media(max-width:980px){.stats{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.wrap{padding:18px 16px 40px}header{padding:22px 18px}.stats{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">唯物辩证法写史工程 · 中国史写作 · 二期重拆</div>
+  <h1>部一 · 部二 · 部三 二期重拆 进度看板</h1>
+  <div class="sub">约前 8000—公元 184 ｜ 09 原体 65 篇 → 按 13/14 颗粒重拆为 47 幕 / 295 子幕 ＋ 47 幕级件 ＝ 342 件</div>
+  <div class="chips">
+    <span class="chip gold">D-R1—D-R6 已拍板 · 2026-12-25</span>
+    <span class="chip">口径：130 幕 / 858 子幕（全工程）</span>
+    <span class="chip">只写不推</span>
+    <span class="chip">口径串 v168</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="stats">
+    <div class="stat"><div class="v">47</div><div class="k">幕</div></div>
+    <div class="stat"><div class="v">295</div><div class="k">子幕（1 细目 = 1 件）</div></div>
+    <div class="stat"><div class="v">47</div><div class="k">幕级件（每幕 1 件）</div></div>
+    <div class="stat accent"><div class="v">114 <small>/ 342</small></div><div class="k">已成稿件数（33.3%）</div></div>
+    <div class="stat"><div class="v">4 <small>/ 7</small></div><div class="k">前置工序完成（拍板/总表/骨架/hook）</div></div>
+    <div class="stat"><div class="v">≈316<small> 万字</small></div><div class="k">正文预计总量</div></div>
+  </div>
+
+  <section>
+    <div class="sec-h"><h2>总进度</h2><span class="tag">按件数：295 子幕 ＋ 47 幕级件；当前 114 件落盘（幕级件 15 ＋ 子幕 99；上一全幕齐 一 M15；在写 部一 M16（成康到昭王） · 幕级件待写）</span></div>
+    <div class="panel">
+      <div class="bigbar" id="bigbar"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-h"><h2>前置工序（交接文档 §五 · 0—7）</h2><span class="tag">拍板后按序推进</span></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section id="bus"></section>
+
+  <section>
+    <div class="sec-h"><h2>拍板记录（D-R1—D-R6 · 2026-12-25）</h2></div>
+    <table>
+      <thead><tr><th style="width:64px">编号</th><th>事项</th><th style="width:300px">结果</th></tr></thead>
+      <tbody>
+        <tr><td><b>D-R1</b></td><td>幕数：47 幕（部一 19 / 部二 11 / 部三 17），幕均 6.3 子幕（＝14 工程同粒度）</td><td class="yes">照此定盘 · 47 幕</td></tr>
+        <tr><td><b>D-R2</b></td><td>子幕根：09 细纲一条细目 = 一件子幕（扣越界 10 条 → 295）</td><td class="yes">照此 · 295 件</td></tr>
+        <tr><td><b>D-R3</b></td><td>边界：部三止于 184；9-6「黄巾与董卓」、9-7「曹操屯田到汉亡」归部四 M01—M02</td><td class="yes">照此 · 止于 184</td></tr>
+        <tr><td><b>D-R4</b></td><td>旧 65 条编号存旧号不改；重拆用部内新编号 v2；全表 628→858</td><td class="yes">新编 v2 ＋ 另立 <code>01b_全史子幕总表_v2_重拆</code>；旧表留档</td></tr>
+        <tr><td><b>D-R5</b></td><td>写作顺序：部一→部二→部三；每幕内先写幕级件再写子幕</td><td class="hot">幕级件先行（用户选择）</td></tr>
+        <tr><td><b>D-R6</b></td><td>体例：三编体＋具象化讲解 2,300—5,000＋脱敏＋v168＋四段式＋check 14 项；09 旧文不搬</td><td class="yes">全同现行体例</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    数据快照：2026-12-25｜幕表取自《部一_部二_部三_重拆_批0方案_v0.1_草案》§四（已拍板）；正文进度按落盘实算（当前 114/342）。<br>
+    口径：部一 19 幕/126 ｜ 部二 11 幕/74 ｜ 部三 17 幕/95 ＝ 47 幕 / 295 子幕 ＋ 47 幕级件；全工程 92 幕/628 子幕 → 130 幕/858 子幕（92−9＋47）。<br>
+    注：进度数由 <code>_tools/kanban_b123.py</code> 按落盘实算回写（与 b123 hook 判定同源）；每写完一批，重跑一次本脚本即可刷新。</footer>
+</div>
+
+<script>
+const BUS = [
+ {id:"部一", name:"史前与三代", range:"约前 8000—前 771", color:"#1B2A4A", mus:[
+  ["M01","农业与定居","约前 8000—前 5000",8,"1-1＋1-2"],
+  ["M02","仰韶—大汶口：同款与分化","约前 5000—前 2600",8,"1-3＋1-4"],
+  ["M03","龙山：城址与「墙」","约前 3500—前 2600",4,"1-5"],
+  ["M04","良渚与红山：玉、祭坛与神权","约前 3300—前 2300",5,"1-6"],
+  ["M05","龙山晚期到二里头前夜","约前 2300—约前 2070",5,"1-7"],
+  ["M06","二里头一二期：中心形成","约前 2070—前 1700",9,"2-1＋2-2"],
+  ["M07","二里头四期：礼器成套而文字未见","约前 1700—前 1600",4,"2-3"],
+  ["M08","二里头的「网」与《禹贡》（并置·追述）","—",9,"2-4＋2-5"],
+  ["M09","夏商更替：换都即改朝","约前 1600",5,"2-6"],
+  ["M10","早商：流动的王畿","约前 1600—约前 1300",9,"3-1＋3-2"],
+  ["M11","武丁：方国联盟的最大半径","约前 1250—前 1200",5,"3-3"],
+  ["M12","祖甲与周祭：名单制度化","约前 1200—前 1100",4,"3-4"],
+  ["M13","甲骨贞人与帝乙辛东征（贯穿）","前 1100—前 1046",10,"3-5＋3-6"],
+  ["M14","牧野：联盟解体","前 1046",5,"3-7"],
+  ["M15","克商到营洛","前 1046—前 1035",9,"4-1＋4-2"],
+  ["M16","成康到昭王：授的黄金期与用尽","前 1040—前 977",9,"4-3＋4-4"],
+  ["M17","穆王到共懿孝夷","前 976—前 878",8,"4-5＋4-6"],
+  ["M18","厉王专利与国人暴动","前 878—前 841",5,"4-7"],
+  ["M19","宣王中兴到幽王","前 827—前 771",5,"4-8"]
+ ]},
+ {id:"部二", name:"春秋战国", range:"前 770—前 221", color:"#2A3C63", mus:[
+  ["M01","东迁与周室衰微","前 770—前 720",4,"5-1"],
+  ["M02","齐桓与管仲：相地而衰征","前 685—前 643",5,"5-2"],
+  ["M03","晋文与城濮：霸靠战争","前 636—前 632",4,"5-3"],
+  ["M04","楚庄问鼎到弭兵","前 613—前 546",8,"5-4＋5-5"],
+  ["M05","子产铸刑书与孔子","前 536—前 479",9,"5-6＋5-7"],
+  ["M06","三家分晋前夜","前 497—前 453",4,"5-8"],
+  ["M07","战国开局：三家分晋与田氏代齐","前 475—前 386",4,"6-1"],
+  ["M08","李悝与吴起：变法的第一章","前 445—前 350",10,"6-2＋6-3"],
+  ["M09","商鞅在秦：首功与户籍","前 356—前 338",6,"6-4"],
+  ["M10","郡县文书与合纵连横（贯穿）","前 338—前 300",10,"6-5＋6-6"],
+  ["M11","长平与秦的统一","前 262—前 221",10,"6-7＋6-8"]
+ ]},
+ {id:"部三", name:"秦汉", range:"前 221—184", color:"#3B4F7C", mus:[
+  ["M01","并天下与议帝号","前 221",4,"7-1"],
+  ["M02","书同文与度量衡","前 220—前 215",5,"7-2"],
+  ["M03","北筑长城、南征百越","前 215—前 213",5,"7-3"],
+  ["M04","焚书坑儒","前 213—前 212",5,"7-4"],
+  ["M05","始皇崩、二世立、陈胜吴广","前 210—前 209",10,"7-5＋7-6"],
+  ["M06","秦亡：册子断了","前 208—前 206",5,"7-7"],
+  ["M07","黄老之治","前 206—前 180",5,"8-1"],
+  ["M08","文景三十税一","前 180—前 141",5,"8-2"],
+  ["M09","武帝：盐铁官营与算缗告缗","前 141—前 87",6,"8-3"],
+  ["M10","昭宣：手缩回去","前 87—前 49",5,"8-4"],
+  ["M11","元成：外戚与豪族合流","前 49—前 33",5,"8-5"],
+  ["M12","哀平王莽到新朝","前 33—23",10,"8-6＋8-7"],
+  ["M13","光武度田","25—57",5,"9-1"],
+  ["M14","明章之治","57—88",5,"9-2"],
+  ["M15","外戚宦官交替","88—146",5,"9-3"],
+  ["M16","党锢前夜","146—168",5,"9-4"],
+  ["M17","党锢之祸","168—184",5,"9-5"]
+ ]}
+];
+
+const STEPS = [
+ ["0","拿 D-R1—D-R6 给用户拍板","done","2026-12-25 · 六项已拍"],
+ ["1","子幕总表 295 行（三张 v2 分部表）","done","部一 126 · 部二 74 · 部三 95；编号连续 0 缺口"],
+ ["2","总表与父件改写（一次改齐）","run","01b 总表 v2 已立（130 幕/858）；批0/README/总纲 待改"],
+ ["3","目录骨架 47 幕（清旧 9 幕）","done","_build_structure_v2.py；旧 4+2+3 幕 README 已归档出库"],
+ ["4","另起新 hook 线 b123（只写不推）","done","_b123_loop.py＋调度器登记＋--bind＋dry-run＋端到端自测通过；暂缓三行已加"],
+ ["5","_progress/next_task.py 扩 WANT","wait","现 WANT=(五,六,八)，不认部一—三"],
+ ["6","写 342 件（幕级件先→子代理写子幕）","run","114/342（33.3%）：幕级件 15/47、子幕 99/295；在写 部一 M16 成康到昭王 · 幕级件待写"]
+ ["7","收工核验","wait","_qc/run_all.py 0 FAIL；flag；核远端无部一—三"]
+];
+
+// ---- render helpers ----
+const $ = s => document.querySelector(s);
+
+// 落盘实算表（由 _tools/kanban_b123.py 从磁盘＋v2 总表生成，勿手改）："部|Mxx" -> [幕级件 0/1, 已落盘子幕, 子幕总数]
+const PROG = {"一|M01":[1,8,8],"一|M02":[1,8,8],"一|M03":[1,4,4],"一|M04":[1,5,5],"一|M05":[1,5,5],"一|M06":[1,9,9],"一|M07":[1,4,4],"一|M08":[1,9,9],"一|M09":[1,5,5],"一|M10":[1,9,9],"一|M11":[1,5,5],"一|M12":[1,4,4],"一|M13":[1,10,10],"一|M14":[1,5,5],"一|M15":[1,9,9],"一|M16":[0,0,9],"一|M17":[0,0,8],"一|M18":[0,0,5],"一|M19":[0,0,5],"二|M01":[0,0,4],"二|M02":[0,0,5],"二|M03":[0,0,4],"二|M04":[0,0,8],"二|M05":[0,0,9],"二|M06":[0,0,4],"二|M07":[0,0,4],"二|M08":[0,0,10],"二|M09":[0,0,6],"二|M10":[0,0,10],"二|M11":[0,0,10],"三|M01":[0,0,4],"三|M02":[0,0,5],"三|M03":[0,0,5],"三|M04":[0,0,5],"三|M05":[0,0,10],"三|M06":[0,0,5],"三|M07":[0,0,5],"三|M08":[0,0,5],"三|M09":[0,0,6],"三|M10":[0,0,5],"三|M11":[0,0,5],"三|M12":[0,0,10],"三|M13":[0,0,5],"三|M14":[0,0,5],"三|M15":[0,0,5],"三|M16":[0,0,5],"三|M17":[0,0,5]};
+
+// steps
+$("#steps").innerHTML = STEPS.map(([no,t,st,d])=>`
+  <div class="step ${st==='done'?'done':st==='run'?'run':''}">
+    <div class="no">${st==='done'?'✓':no}</div>
+    <div><div class="t">${t}</div><div class="d">${d}</div></div>
+  </div>`).join("");
+
+// bus
+$("#bus").innerHTML = `<div class="sec-h"><h2>47 幕盘子</h2><span class="tag">每幕：幕级件 1 件 ＋ 子幕 n 件；括号内为来源＝09 旧篇号</span></div>` +
+ BUS.map(b=>{
+   const tot = b.mus.reduce((a,m)=>a+m[3],0);
+   return `<div>
+     <div class="bu-head" style="background:${b.color}">
+       <span class="nm">${b.id}　${b.name}</span>
+       <span style="font-size:12px;color:#C9D2E6">${b.range}</span>
+       <span class="meta">${b.mus.length} 幕 / ${tot} 子幕 ＋ ${b.mus.length} 幕级件</span>
+     </div>
+     <div class="bu-body"><div class="grid">
+       ${b.mus.map(m=>{
+         const k = b.id.replace("部","")+"|"+m[0];
+         const p = PROG[k] || [0,0,m[3]];
+         const muD = p[0], sD = p[1], sT = p[2];
+         const pct = Math.round((muD + sD) / (1 + sT) * 100);
+         const muTxt = muD ? "幕级件 ✓" : "幕级件 未写";
+         const stTxt = sD >= sT ? "子幕 齐 "+sT+"/"+sT : "子幕 "+sD+"/"+sT;
+         return `
+        <div class="mu">
+          <div class="top"><span class="code">${m[0]}</span><span class="n">子幕 ${m[3]}</span></div>
+          <div class="name">${m[1]}</div>
+          <div class="per">${m[2]}</div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="foot">
+            <span class="pill ${muD?'d':'w'}">${muTxt}</span>
+            <span class="pill ${sD>=sT&&sT>0?'d':(sD>0?'r':'w')}">${stTxt}</span>
+            <span class="pill src">源 ${m[4]}</span>
+          </div>
+        </div>`;}).join("")}
+     </div></div>
+   </div>`;
+ }).join("");
+
+// overall bar: 342 units -> 47 幕级件 + 295 子幕, per bu（进度按 PROG 实算）
+(function(){
+  const total = 342;
+  const segs = [
+    ["部一 幕级件",19,"#1B2A4A",19],["部一 子幕",126,"#3E5A96",126],
+    ["部二 幕级件",11,"#2A3C63",11],["部二 子幕",74,"#5674B5",74],
+    ["部三 幕级件",17,"#3B4F7C",17],["部三 子幕",95,"#7391D0",95]
+  ];
+  let done = 0, muD = 0, sD = 0;
+  Object.values(PROG).forEach(v=>{ muD += v[0]; sD += v[1]; });
+  done = muD + sD;
+  const segDone = (bu, kind) => {
+    let n = 0;
+    Object.entries(PROG).forEach(([k,v])=>{ const [b] = k.split("|"); if (b!==bu) return; n += (kind==="幕级件"? v[0] : v[1]); });
+    return n;
+  };
+  $("#bigbar").innerHTML = segs.map(([n,v,c])=>{
+    const [bu, kind] = n.split(" ");
+    const dn = segDone(bu.replace("部",""), kind);
+    const pp = v ? dn/v*100 : 0;
+    return `<i style="width:${v/total*100}%;background:linear-gradient(to right,${c} ${pp}%,${c}2b 0)" title="${n}：已成 ${dn} / ${v}"></i>`;
+  }).join("");
+  const pct = (done/total*100).toFixed(1);
+  $("#legend").innerHTML = segs.map(([n,v,c])=>`<span><span class="dot" style="background:${c}"></span>${n} <b>${v}</b></span>`).join("")
+    + `<span style="margin-left:auto"><span class="dot" style="background:var(--gold)"></span>已成稿 <b>${done}</b> / ${total}（${pct}%：幕级件 ${muD} ＋ 子幕 ${sD}）</span>`;
+})();
+</script>
+</body>
+</html>

@@ -42,6 +42,36 @@ def b64(b):
     return base64.b64encode(b).decode("ascii")
 
 
+def apply_hold(files):
+    """整树推送前的暂缓过滤 → (剩余 files, 说明行列表)。
+
+    两类暂缓（都是「跳过不推」，防止本地已落盘、但还没到公开时点的件被整树带上 GitHub）：
+    1. 精确路径：`中国史写作/_progress/部八上线暂缓清单.txt`（next_publish_babu.py 每次 --publish 重写）
+    2. 目录前缀：`中国史写作/_progress/暂缓上线_目录.txt`（手工维护；一行一个前缀，如 `articles/部五_隋唐五代/`）
+       —— 2026-12-25 加：部五/部六「只写不推」阶段，整目录暂缓；上线时删对应行即可。
+    """
+    prog = ROOT / "中国史写作" / "_progress"
+    notes = []
+    hold = prog / "部八上线暂缓清单.txt"
+    if hold.exists():
+        held = {l.strip() for l in hold.read_text(encoding="utf-8").splitlines()
+                if l.strip() and not l.startswith("#")}
+        n = sum(1 for p in files if p in held)
+        files = [p for p in files if p not in held]
+        if n:
+            notes.append("暂缓 %d 件（见 中国史写作/_progress/部八上线暂缓清单.txt）" % n)
+    dhold = prog / "暂缓上线_目录.txt"
+    if dhold.exists():
+        prefs = [l.strip().replace("\\", "/") for l in dhold.read_text(encoding="utf-8").splitlines()
+                 if l.strip() and not l.startswith("#")]
+        prefs = [x if x.endswith("/") else x + "/" for x in prefs]
+        n = sum(1 for p in files if any(p.replace("\\", "/").startswith(x) for x in prefs))
+        files = [p for p in files if not any(p.replace("\\", "/").startswith(x) for x in prefs)]
+        if n:
+            notes.append("暂缓目录 %d 件（见 中国史写作/_progress/暂缓上线_目录.txt）" % n)
+    return files, notes
+
+
 def main():
     url = run(["git", "-C", str(ROOT), "remote", "get-url", "origin"]).stdout.strip()
     m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", url)
@@ -61,16 +91,13 @@ def main():
         print("没有已跟踪文件")
         return 2
 
-    # 暂缓清单：部八逐日上线期间，整树推送跳过《中国史写作/_progress/部八上线暂缓清单.txt》里的路径，
-    # 免得把本地已完稿、但还没到日子的部八件一次带上 GitHub（由 next_publish_babu.py 每日单件推送）。
-    hold = ROOT / "中国史写作" / "_progress" / "部八上线暂缓清单.txt"
-    if hold.exists():
-        held = {l.strip() for l in hold.read_text(encoding="utf-8").splitlines()
-                if l.strip() and not l.startswith("#")}
-        skipped = [p for p in files if p in held]
-        files = [p for p in files if p not in held]
-        if skipped:
-            print("暂缓 %d 件（见 中国史写作/_progress/部八上线暂缓清单.txt）" % len(skipped))
+    # 暂缓过滤（部八逐日上线清单 ＋ 目录前缀暂缓）：整树推送跳过这些路径
+    files, notes = apply_hold(files)
+    for n in notes:
+        print(n)
+    if not files:
+        print("过滤后无可推送文件")
+        return 2
 
     r = run(["gh", "api", "repos/%s/%s/git/ref/heads/main" % (owner, repo)])
     if r.returncode != 0:
