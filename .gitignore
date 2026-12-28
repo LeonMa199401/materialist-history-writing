@@ -5,3 +5,7 @@ Thumbs.db
 .idea/
 .vscode/
 .workbuddy/
+
+# 超 GitHub 单文件 100MB 上限，不进 Git；改挂 Release 附件
+合订本/唯物辩证法讲中国史_全史_合订本.pdf
+合订本/唯物辩证法讲中国史_全史_合订本.md

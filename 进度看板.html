@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>唯物辩证法写史工程 · 全量进度看板</title>
+<style>
+:root{
+  --paper:#f4f1e8; --ink:#211d18; --ink2:#5a5145; --ink3:#8a8172;
+  --line:#d9d0bd; --card:#fbf9f3; --red:#a8321e; --red2:#c2452b;
+  --gold:#a8823c; --green:#3f6b4f; --blue:#3a5a78; --soft:#ece6d6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  background-image:radial-gradient(circle at 18% 8%,rgba(168,130,60,.06),transparent 40%),radial-gradient(circle at 86% 4%,rgba(168,50,30,.05),transparent 36%);
+  color:var(--ink);
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:34px 26px 56px}
+header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;border-bottom:2px solid var(--ink);padding-bottom:16px}
+.kicker{font-size:12px;letter-spacing:.34em;color:var(--red);font-weight:700}
+h1{margin:6px 0 4px;font-size:34px;letter-spacing:.04em;font-weight:800}
+.hsub{font-size:13px;color:var(--ink2);letter-spacing:.08em}
+.meta{text-align:right;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.meta b{display:block;font-size:12px;letter-spacing:.18em;color:var(--ink3);font-weight:400;margin-bottom:4px}
+.stamp{font-family:"Consolas","Menlo",monospace;font-size:13px;color:var(--ink)}
+
+section.big{margin:28px 0 8px}
+.bignum{display:flex;align-items:baseline;gap:10px;font-family:"Georgia","Times New Roman",serif}
+.bignum .n{font-size:56px;font-weight:700;line-height:1;letter-spacing:-.01em}
+.bignum .of{font-size:19px;color:var(--ink2)}
+.bignum .pc{margin-left:8px;font-size:15px;color:var(--red);font-weight:700;letter-spacing:.04em}
+.gbar{height:14px;background:var(--soft);border:1px solid var(--line);border-radius:2px;margin-top:12px;overflow:hidden}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,#8f2c1b,var(--red2));width:100.0%}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:13px 15px}
+.box .k{font-size:12px;letter-spacing:.16em;color:var(--ink3)}
+.box .v{font-size:22px;font-weight:700;font-family:"Georgia",serif;margin-top:2px}
+.box .v small{font-size:13px;color:var(--ink2);font-weight:400;margin-left:4px;font-family:inherit}
+.box p{margin:4px 0 0;font-size:12.5px;color:var(--ink2)}
+
+h2.sec{display:flex;align-items:baseline;gap:12px;margin:38px 0 4px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h2.sec .d{font-size:13px;letter-spacing:.2em;color:var(--red);font-weight:700}
+h2.sec .t{font-size:22px;font-weight:800}
+h2.sec .r{margin-left:auto;font-size:13px;color:var(--ink2);font-family:"Georgia",serif}
+.lead{font-size:13px;color:var(--ink2);margin:8px 0 16px}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.trio{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:15px 17px 14px;position:relative;box-shadow:0 1px 0 rgba(33,29,24,.04)}
+.card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--line)}
+.card:nth-child(odd):before{background:var(--gold)}
+.card:nth-child(even):before{background:var(--red)}
+.chead{display:flex;align-items:flex-start;gap:10px}
+.mno{flex:0 0 auto;font-family:"Consolas",monospace;font-size:12px;font-weight:700;color:#fbf9f3;background:var(--ink);padding:2px 6px;border-radius:2px;margin-top:3px;letter-spacing:.05em}
+.ctitle .t{font-size:16.5px;font-weight:800;letter-spacing:.02em}
+.ctitle .sub{font-size:12px;color:var(--ink3);margin-top:1px}
+.cstat{margin-left:auto;font-family:"Georgia",serif;font-size:19px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.mukou{font-size:12px;color:var(--ink2);margin:8px 0 8px;padding-left:1px}
+.bar{height:6px;background:var(--soft);border-radius:2px;overflow:hidden;margin-bottom:11px}
+.bar i{display:block;height:100%;background:var(--ink2);opacity:.75}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px 2px 6px;border-radius:2px;border:1px solid var(--line);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.chip b{font-family:"Consolas",monospace;font-weight:700;font-size:11.5px}
+.chip.done{background:#fbf8ef;border-color:#c9b98f;color:var(--ink)}
+.chip.done b{color:var(--gold)}
+.chip.wip{background:#f7efe9;border-color:var(--red2);color:var(--red);border-style:dashed}
+.chip.todo{background:transparent;border-style:dashed;color:var(--ink3)}
+.mu{display:inline-flex;align-items:center;font-size:12px;padding:2px 9px;border-radius:2px;border:1px solid var(--line)}
+.mu.done{background:var(--ink);color:#f4f1e8;border-color:var(--ink)}
+.mu.wip{background:#f7efe9;border:1px dashed var(--red2);color:var(--red)}
+.mu.todo{border-style:dashed;color:var(--ink3)}
+details.fold{margin-top:10px}
+details.fold summary{cursor:pointer;font-size:13px;color:var(--ink2);letter-spacing:.08em;padding:6px 0}
+details.fold summary:hover{color:var(--red)}
+.two{display:grid;grid-template-columns:1.35fr .9fr;gap:18px;margin-top:14px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:14px;letter-spacing:.1em}
+ol.log{margin:0;padding-left:20px;font-size:12.5px;color:var(--ink2)}
+ol.log li{margin:3px 0}
+ol.log code{font-family:"Consolas",monospace;font-size:12px;color:var(--ink)}
+.note{font-size:12.5px;color:var(--ink2);margin:0}
+.note b{color:var(--ink)}
+.wipbox{font-size:13px;color:var(--ink);background:#f7efe9;border:1px dashed var(--red2);padding:8px 10px;border-radius:2px;margin-bottom:10px}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:14px;font-size:12px;color:var(--ink3);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin:10px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:2px;display:inline-block}
+.d1{background:#fbf8ef;border:1px solid #c9b98f}
+.d2{background:#f7efe9;border:1px dashed var(--red2)}
+.d3{background:transparent;border:1px dashed var(--ink3)}
+@media print{body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <div class="kicker">唯 物 辩 证 法 写 史 工 程</div>
+    <h1>全量进度看板</h1>
+    <div class="hsub">部五·隋唐五代 ＋ 部六·宋辽夏金元（b56 线）｜ 每幕「子幕＋幕级件」双计</div>
+  </div>
+  <div class="meta">
+    <b>快 照 时 间</b>
+    <span class="stamp">2026-12-27 14:06</span>
+  </div>
+</header>
+
+<section class="big">
+  <div class="bignum"><span class="n">159</span><span class="of">/ 159 件</span><span class="pc">100.0%</span></div>
+  <div class="gbar"><i></i></div>
+  <div class="trio">
+    <div class="box"><div class="k">子 幕</div><div class="v">138<small>/ 138</small></div><p>部六 尚余 0 篇 ｜ 部五 尚余 0 篇</p></div>
+    <div class="box"><div class="k">幕 级 件</div><div class="v">21<small>/ 21</small></div><p>部六 尚余 0 件 ｜ 部五 尚余 0 件</p></div>
+    <div class="box"><div class="k">当 前 待 校</div><div class="v" style="font-size:15px;line-height:1.5;font-family:inherit">无（当前无待提交稿）</div></div>
+  </div>
+</section>
+
+<h2 class="sec"><span class="d">部 六</span><span class="t">宋辽夏金元（960—1351）</span><span class="r">79 / 79 件</span></h2>
+<p class="lead">M01—M06 为宋（含辽夏金元同框），M07—M11 为时段并列的诸政权篇（辽／西夏／金／蒙古兴起—元建／元·北族叠加），照总表号列，不按年份重排。</p>
+<div class="legend"><span><i class="dot d1"></i>已落盘并提交 ✓</span><span><i class="dot d2"></i>已落盘待校／正在压字 …</span><span><i class="dot d3"></i>未开写 ○</span><span>鼠标悬停子幕可看「年份＋主线」</span></div>
+<div class="grid">
+<div class="card"><div class="chead"><span class="mno">M01</span><div class="ctitle"><div class="t">宋初：从藩镇到官司</div><div class="sub">960—997</div></div><div class="cstat">8/9</div></div><div class="mukou">生产型·官田＋租佃</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M01-01 陈桥兵变与「杯酒释兵权」｜960
+收兵权不靠杀：用田、用爵、用钱，把兵权买回来"><b>✓</b>01<span class="ct">陈桥兵变与「杯酒释兵权」</span></span><span class="chip done" title="M01-02 三衙—枢密：兵权一分为三｜961—965
+皇帝管枢密、三衙管兵、将不知兵——把「兵变」的根拔掉"><b>✓</b>02<span class="ct">三衙—枢密：兵权一分为三</span></span><span class="chip done" title="M01-03 先南后北：荆湖、后蜀、南汉、南唐｜963—975
+先取钱袋，再取长城"><b>✓</b>03<span class="ct">先南后北：荆湖、后蜀、南汉、南唐</span></span><span class="chip done" title="M01-04 更戍法与「兵不识将」｜965—975
+兵轮换、将不专兵：防了将，也弱了兵"><b>✓</b>04<span class="ct">更戍法与「兵不识将」</span></span><span class="chip done" title="M01-05 吴越纳土、漳泉归附、北汉灭亡｜978—979
+南方的统一是「纳土」，北方的统一是「攻城」"><b>✓</b>05<span class="ct">吴越纳土、漳泉归附、北汉灭亡</span></span><span class="chip done" title="M01-06 高梁河与雍熙北伐｜979—986
+两次北伐的败：不是不能打，是打不起"><b>✓</b>06<span class="ct">高梁河与雍熙北伐</span></span><span class="chip done" title="M01-07 三司与禁榷：宋的财政从哪来｜983—997
+两税之外靠禁榷：盐、茶、酒是宋的「第二本账」"><b>✓</b>07<span class="ct">三司与禁榷：宋的财政从哪来</span></span><span class="chip done" title="M01-08 宋初的「立国之本」：强干弱枝｜960—997
+把强干弱枝写进每一项制度：这是宋的宪法"><b>✓</b>08<span class="ct">宋初的「立国之本」：强干弱枝</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M02</span><div class="ctitle"><div class="t">澶渊体制</div><div class="sub">997—1044</div></div><div class="cstat">6/7</div></div><div class="mukou">生产型·租佃＋岁币</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M02-01 真宗之治：不加田赋的「咸平之治」｜997—1022
+田赋不动，靠榷利与岁入的增量过日子"><b>✓</b>01<span class="ct">真宗之治：不加田赋的「咸平之治」</span></span><span class="chip done" title="M02-02 澶渊之盟：岁币买和平｜1004—1005
+岁币是财政题：三十万远低于一场战争的军费"><b>✓</b>02<span class="ct">澶渊之盟：岁币买和平</span></span><span class="chip done" title="M02-03 天书封禅：用国家信用办的面子账｜1008—1010
+封禅花掉真宗的库：说法的账，付的是真金"><b>✓</b>03<span class="ct">天书封禅：用国家信用办的面子账</span></span><span class="chip done" title="M02-04 丁谓与三司：真宗晚年的账｜1020s
+财政的窟窿从「内廷」开始"><b>✓</b>04<span class="ct">丁谓与三司：真宗晚年的账</span></span><span class="chip done" title="M02-05 元昊称帝与宋夏战争｜1038—1042
+西夏称帝：宋的羁縻走到了头"><b>✓</b>05<span class="ct">元昊称帝与宋夏战争</span></span><span class="chip done" title="M02-06 庆历和议与岁赐｜1040—1044
+和议＝岁赐＋榷场：贸易比兵便宜"><b>✓</b>06<span class="ct">庆历和议与岁赐</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M03</span><div class="ctitle"><div class="t">庆历—熙宁：变法与理财</div><div class="sub">1043—1085</div></div><div class="cstat">8/9</div></div><div class="mukou">生产型·租佃＋国家理财</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M03-01 庆历新政：范仲淹的「十事」｜1043—1045
+十事的核心是整吏治：动的是官僚自己的饭碗"><b>✓</b>01<span class="ct">庆历新政：范仲淹的「十事」</span></span><span class="chip done" title="M03-02 「三冗」：宋的宪制成本｜1040s—1060s
+不养兵则国不保，养兵则国必贫——这是宋的死结"><b>✓</b>02<span class="ct">「三冗」：宋的宪制成本</span></span><span class="chip done" title="M03-03 制置三司条例司：新法先设新机构｜1069
+把反对者的手从制度里抽出来"><b>✓</b>03<span class="ct">制置三司条例司：新法先设新机构</span></span><span class="chip done" title="M03-04 青苗法与农田水利：国家当银行｜1069—1073
+低息贷于民、收息于官：把政府做成信贷机构"><b>✓</b>04<span class="ct">青苗法与农田水利：国家当银行</span></span><span class="chip done" title="M03-05 免役、保甲、市易：钱与人的两条线｜1070—1074
+免役法把差役换成钱：国家从此要钱不要人"><b>✓</b>05<span class="ct">免役、保甲、市易：钱与人的两条线</span></span><span class="chip done" title="M03-06 新法为什么走不动｜1074—1085
+改的是账，留下的是人：执行层把新法做成了旧法"><b>✓</b>06<span class="ct">新法为什么走不动</span></span><span class="chip done" title="M03-07 方田均税与元丰改制｜1072—1082
+清田是找回税基，改制是把官复原"><b>✓</b>07<span class="ct">方田均税与元丰改制</span></span><span class="chip done" title="M03-08 神宗之死：新法的分水岭｜1085
+新法从头到尾只靠一个人"><b>✓</b>08<span class="ct">神宗之死：新法的分水岭</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M04</span><div class="ctitle"><div class="t">元祐—靖康</div><div class="sub">1085—1127</div></div><div class="cstat">7/8</div></div><div class="mukou">生产型·租佃</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M04-01 元祐更化：旧党上台，新法尽废｜1085—1093
+政策随人事一夜翻转，是宋的党争病理"><b>✓</b>01<span class="ct">元祐更化：旧党上台，新法尽废</span></span><span class="chip done" title="M04-02 绍圣绍述：新党回来，旧党被清算｜1094—1100
+把新法连人带制度一起搬回来：报复成为制度"><b>✓</b>02<span class="ct">绍圣绍述：新党回来，旧党被清算</span></span><span class="chip done" title="M04-03 崇宁党禁与蔡京：一份黑名单的治理｜1100—1120
+党人碑是用名单治人：以名分类"><b>✓</b>03<span class="ct">崇宁党禁与蔡京：一份黑名单的治理</span></span><span class="chip done" title="M04-04 花石纲与应奉局｜1110s
+用一个爱好掏空东南：花的是百姓的田"><b>✓</b>04<span class="ct">花石纲与应奉局</span></span><span class="chip done" title="M04-05 方腊与宋江：东南与河北的起义｜1120—1121
+起义起在「应奉」最重的地方"><b>✓</b>05<span class="ct">方腊与宋江：东南与河北的起义</span></span><span class="chip done" title="M04-06 海上之盟：联金灭辽的算盘｜1120—1125
+借外力收失地——借来的外力收不回"><b>✓</b>06<span class="ct">海上之盟：联金灭辽的算盘</span></span><span class="chip done" title="M04-07 靖康之变：北宋的终结｜1125—1127
+不是不抵抗，是没人能决定怎么抵抗"><b>✓</b>07<span class="ct">靖康之变：北宋的终结</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M05</span><div class="ctitle"><div class="t">建炎—绍兴：南渡与和议</div><div class="sub">1127—1141</div></div><div class="cstat">6/7</div></div><div class="mukou">生产型·租佃＋榷场</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M05-01 赵构称帝与「行在」：朝廷的临时化｜1127
+没有根的朝廷，第一件事是稳住兵"><b>✓</b>01<span class="ct">赵构称帝与「行在」：朝廷的临时化</span></span><span class="chip done" title="M05-02 收溃兵：从散兵到行营｜1127—1130
+兵制崩了以后收兵：靠钱，靠名号"><b>✓</b>02<span class="ct">收溃兵：从散兵到行营</span></span><span class="chip done" title="M05-03 苗刘兵变：一次「清君侧」｜1129
+兵变是南宋的基因：可以清君侧，也可以换皇帝"><b>✓</b>03<span class="ct">苗刘兵变：一次「清君侧」</span></span><span class="chip done" title="M05-04 川陕与四支大军：将自收粮｜1130—1134
+将在外、自收粮：南宋的兵从一开始就是半私兵"><b>✓</b>04<span class="ct">川陕与四支大军：将自收粮</span></span><span class="chip done" title="M05-05 绍兴北伐：能打的仗为什么不打｜1134—1140
+不是打不过，是打过去以后「谁说话」"><b>✓</b>05<span class="ct">绍兴北伐：能打的仗为什么不打</span></span><span class="chip done" title="M05-06 绍兴和议：以淮为界、岁贡为价｜1141
+用钱买喘息：把战争换成岁币"><b>✓</b>06<span class="ct">绍兴和议：以淮为界、岁贡为价</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M06</span><div class="ctitle"><div class="t">南宋中后期</div><div class="sub">1141—1234</div></div><div class="cstat">6/7</div></div><div class="mukou">生产型·士绅＋市舶</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M06-01 绍兴体制：收兵权、定界、确认岁币｜1142—1162
+和议之后第一件事是收兵权：把岳飞们收回来"><b>✓</b>01<span class="ct">绍兴体制：收兵权、定界、确认岁币</span></span><span class="chip done" title="M06-02 乾淳之治：经界法与朱熹的书院｜1162—1189
+清田、讲学、修渠：南宋在淮河以南重新「写册」"><b>✓</b>02<span class="ct">乾淳之治：经界法与朱熹的书院</span></span><span class="chip done" title="M06-03 庆元党禁与开禧北伐｜1190—1206
+党禁与北伐前后相随：一次想用战争压过政治的赌博"><b>✓</b>03<span class="ct">庆元党禁与开禧北伐</span></span><span class="chip done" title="M06-04 嘉定和议与史弥远：权臣的朝廷｜1208—1224
+和议之后是权相：外交一软，内政就硬不起来"><b>✓</b>04<span class="ct">嘉定和议与史弥远：权臣的朝廷</span></span><span class="chip done" title="M06-05 联蒙灭金：搬走一个邻居，来了一个主人｜1227—1234
+灭金之后，江淮的压力一点没减"><b>✓</b>05<span class="ct">联蒙灭金：搬走一个邻居，来了一个主人</span></span><span class="chip done" title="M06-06 南宋的财政国：经总制钱、会子与市舶｜1141—1234
+南宋的拿手戏：把税、债、商三样叠起来收"><b>✓</b>06<span class="ct">南宋的财政国：经总制钱、会子与市舶</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M07</span><div class="ctitle"><div class="t">辽：双轨帝国</div><div class="sub">916—1125</div></div><div class="cstat">5/6</div></div><div class="mukou">生产型·部族＋州县</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M07-01 耶律阿保机建国：部落的国家化｜916—947
+辽的立国是「部落的国家化」：先有皇权，再有国家"><b>✓</b>01<span class="ct">耶律阿保机建国：部落的国家化</span></span><span class="chip done" title="M07-02 燕云十六州与南北面官｜936—947
+得了燕云，就有了两层：汉法管汉，旧法管部"><b>✓</b>02<span class="ct">燕云十六州与南北面官</span></span><span class="chip done" title="M07-03 承天太后与辽的鼎盛｜982—1009
+萧太后执政：辽的军政是女人撑起来的"><b>✓</b>03<span class="ct">承天太后与辽的鼎盛</span></span><span class="chip done" title="M07-04 澶渊之后：岁币与「大契丹」的财政｜1005—1100
+岁币让辽的财政有了外来的固定收入"><b>✓</b>04<span class="ct">澶渊之后：岁币与「大契丹」的财政</span></span><span class="chip done" title="M07-05 天祚帝与辽的崩解｜1101—1125
+辽不是被宋灭的，是金起来的"><b>✓</b>05<span class="ct">天祚帝与辽的崩解</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M08</span><div class="ctitle"><div class="t">西夏</div><div class="sub">1038—1227</div></div><div class="cstat">4/5</div></div><div class="mukou">生产型·田赋＋转口</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M08-01 元昊立国：文字、官制与「大夏」｜1032—1038
+新文字、新官制、新名号：一套「立国」的标配"><b>✓</b>01<span class="ct">元昊立国：文字、官制与「大夏」</span></span><span class="chip done" title="M08-02 宋夏战争与庆历和议｜1040—1044
+打了四年，到底还是靠榷场与岁赐收场"><b>✓</b>02<span class="ct">宋夏战争与庆历和议</span></span><span class="chip done" title="M08-03 崇宗、仁孝的汉化与科举｜1100—1139
+西夏的汉化：科举、学校、官制，一样不少"><b>✓</b>03<span class="ct">崇宗、仁孝的汉化与科举</span></span><span class="chip done" title="M08-04 蒙古灭夏｜1206—1227
+夏亡得比金早，因为它在通道上"><b>✓</b>04<span class="ct">蒙古灭夏</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M09</span><div class="ctitle"><div class="t">金：猛安谋克与汉化</div><div class="sub">1115—1234</div></div><div class="cstat">5/6</div></div><div class="mukou">生产型·猛安谋克＋汉地租税</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M09-01 阿骨打与猛安谋克｜1115—1125
+猛安谋克：把部落兵编成国家的户籍"><b>✓</b>01<span class="ct">阿骨打与猛安谋克</span></span><span class="chip done" title="M09-02 灭辽、灭北宋：靖康的后半段｜1125—1127
+金要的不是地盘，是「掏空一个城市」的财货"><b>✓</b>02<span class="ct">灭辽、灭北宋：靖康的后半段</span></span><span class="chip done" title="M09-03 伪齐与金初的汉地统治｜1127—1137
+找一个汉人替自己收钱：刘豫的「齐」"><b>✓</b>03<span class="ct">伪齐与金初的汉地统治</span></span><span class="chip done" title="M09-04 迁都燕京与大定之治｜1153—1189
+迁都燕京：金从东北的王朝变成华北的王朝"><b>✓</b>04<span class="ct">迁都燕京与大定之治</span></span><span class="chip done" title="M09-05 蒙古南侵与金亡｜1206—1234
+金亡在「三面受敌」：北有蒙古，南有宋"><b>✓</b>05<span class="ct">蒙古南侵与金亡</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M10</span><div class="ctitle"><div class="t">蒙古兴起—元建</div><div class="sub">1206—1271</div></div><div class="cstat">6/7</div></div><div class="mukou">生产型·千户＋投下</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M10-01 铁木真：千户制与怯薛｜1206—1211
+把部落打散编成千户：一台新的动员机器"><b>✓</b>01<span class="ct">铁木真：千户制与怯薛</span></span><span class="chip done" title="M10-02 伐金、灭夏与西征｜1211—1227
+三十年里三线用兵：蒙古的仗算成本，不算道理"><b>✓</b>02<span class="ct">伐金、灭夏与西征</span></span><span class="chip done" title="M10-03 灭金与汉地世侯｜1234—1241
+用汉地的世侯替他收税：把征服变成「包税」"><b>✓</b>03<span class="ct">灭金与汉地世侯</span></span><span class="chip done" title="M10-04 蒙哥与忽必烈：两条路线｜1251—1259
+草原派与汉法派争的是「用什么治汉地」"><b>✓</b>04<span class="ct">蒙哥与忽必烈：两条路线</span></span><span class="chip done" title="M10-05 忽必烈即位与李璮之乱｜1259—1264
+李璮一叛：汉法派与世侯一起被清洗"><b>✓</b>05<span class="ct">忽必烈即位与李璮之乱</span></span><span class="chip done" title="M10-06 「至元」建制与国号｜1264—1271
+建国号「大元」：用汉地的礼制给草原的王朝正名"><b>✓</b>06<span class="ct">「至元」建制与国号</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M11</span><div class="ctitle"><div class="t">元：北族叠加</div><div class="sub">1271—1351</div></div><div class="cstat">7/8</div></div><div class="mukou">生产型·官田＋包税</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M11-01 灭宋：崖山与江南的数字｜1271—1279
+拿下江南，元才拿到了那本最厚的册子"><b>✓</b>01<span class="ct">灭宋：崖山与江南的数字</span></span><span class="chip done" title="M11-02 行省、达鲁花赤与「汉法」｜1279—1294
+行省是「中央伸到地方的办事桌面」"><b>✓</b>02<span class="ct">行省、达鲁花赤与「汉法」</span></span><span class="chip done" title="M11-03 阿合马、桑哥：理财之臣的下场｜1280s—1300s
+理财之臣用包税与增课填库，也把民填了进去"><b>✓</b>03<span class="ct">阿合马、桑哥：理财之臣的下场</span></span><span class="chip done" title="M11-04 皇位继承的混乱：二十几年七帝｜1294—1333
+蒙古的「库里台」与汉法继承在打架"><b>✓</b>04<span class="ct">皇位继承的混乱：二十几年七帝</span></span><span class="chip done" title="M11-05 延祐复科举与伯颜乱政｜1315—1340
+复科举是「用汉法收汉人」；伯颜的主政又把它翻回去"><b>✓</b>05<span class="ct">延祐复科举与伯颜乱政</span></span><span class="chip done" title="M11-06 脱脱与新钞：币制的崩溃｜1340—1351
+换钞、治河、变钱法：每一样都出事"><b>✓</b>06<span class="ct">脱脱与新钞：币制的崩溃</span></span><span class="chip done" title="M11-07 至正十一年：治河、开河与转出｜1351
+治河聚起十五万人：把册外的人编成队，元末的大乱从河上开始"><b>✓</b>07<span class="ct">至正十一年：治河、开河与转出</span></span><span class="mu done">幕级件 ✓</span></div></div>
+</div>
+
+<h2 class="sec"><span class="d">部 五</span><span class="t">隋唐五代（589—960）</span><span class="r">80 / 80 件</span></h2>
+<details class="fold" open>
+<summary>展开／收起 部五十幕 ▾</summary>
+<div class="grid">
+<div class="card"><div class="chead"><span class="mno">M01</span><div class="ctitle"><div class="t">开皇—大业：统一之后的收口</div><div class="sub">589—618</div></div><div class="cstat">8/9</div></div><div class="mukou">生产型·均田授田＋租庸调</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M01-01 平陈之后：把江南的户版改写成隋籍｜589—590
+陈亡只是换了皇帝；真正的统一，是把江南士族的荫户核成「编户」——这一步比打陈难"><b>✓</b>01<span class="ct">平陈之后：把江南的户版改写成隋籍</span></span><span class="chip done" title="M01-02 江南豪族之叛：荫户被抽走的反弹｜590—592
+反的不是「旧国」，是「旧册」：谁把荫户编走，谁就是敌人"><b>✓</b>02<span class="ct">江南豪族之叛：荫户被抽走的反弹</span></span><span class="chip done" title="M01-03 三省六部与科举：选官权从门第收归朝廷｜589—606
+科举不是选贤，是换凭据：门第的私谱换成朝廷的榜"><b>✓</b>03<span class="ct">三省六部与科举：选官权从门第收归朝廷</span></span><span class="chip done" title="M01-04 东都—运河：把南方的粮灌到北方｜605—610
+运河是一根管子：一头接江淮的租，一头接关中的兵"><b>✓</b>04<span class="ct">东都—运河：把南方的粮灌到北方</span></span><span class="chip done" title="M01-05 大业索貌：又一次全国户口盘点｜609
+册子写到了极细——但写细的册子，前提是每一户都找得到"><b>✓</b>05<span class="ct">大业索貌：又一次全国户口盘点</span></span><span class="chip done" title="M01-06 征辽之役：百万之众的动员账｜610—613
+动员到了极限：压垮的是被征发的人，不是军队"><b>✓</b>06<span class="ct">征辽之役：百万之众的动员账</span></span><span class="chip done" title="M01-07 从王薄到杨玄感：三种反法｜611—615
+被征的、缺粮的、失权的——一次征发把三种人赶到了一起"><b>✓</b>07<span class="ct">从王薄到杨玄感：三种反法</span></span><span class="chip done" title="M01-08 江都与关陇：隋的「迁都」与失去根｜616—618
+炀帝死在江都，隋亡在「离开关陇那天」——根在关陇，腿在江都"><b>✓</b>08<span class="ct">江都与关陇：隋的「迁都」与失去根</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M02</span><div class="ctitle"><div class="t">武德—贞观：关陇集团的天下</div><div class="sub">618—649</div></div><div class="cstat">7/8</div></div><div class="mukou">生产型·均田＋府兵</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M02-01 唐受隋禅与统一战争：先打关东｜618—621
+李渊根基在关中，硬仗在关东：拿下洛阳，才拿得住天下"><b>✓</b>01<span class="ct">唐受隋禅与统一战争：先打关东</span></span><span class="chip done" title="M02-02 府兵与租庸调：给地换兵的合同｜618—626
+府兵是「给地换兵」：国家有地可分，才有兵可用"><b>✓</b>02<span class="ct">府兵与租庸调：给地换兵的合同</span></span><span class="chip done" title="M02-03 玄武门：兵变之后写进制度｜626
+玄武门不是家事，是「谁掌握北门禁军」的制度化"><b>✓</b>03<span class="ct">玄武门：兵变之后写进制度</span></span><span class="chip done" title="M02-04 灭东突厥与「天可汗」：羁縻是不编户的纳贡｜626—630
+对突厥不编户，只称臣纳贡：一套绕开册子的办法"><b>✓</b>04<span class="ct">灭东突厥与「天可汗」：羁縻是不编户的纳贡</span></span><span class="chip done" title="M02-05 安西都护府与西域：走廊不是田｜640—648
+西域是「关税＋质子」的走廊：收过路钱，不收田赋"><b>✓</b>05<span class="ct">安西都护府与西域：走廊不是田</span></span><span class="chip done" title="M02-06 和亲与征辽：贞观的外账｜641—649
+和亲是外交，征辽是军费：贞观对内轻，对外重"><b>✓</b>06<span class="ct">和亲与征辽：贞观的外账</span></span><span class="chip done" title="M02-07 太宗之死与《帝范》：留下的是制度还是一句话｜649
+贞观留下的不是口号，是三省—府兵—租庸调这台机器还能转"><b>✓</b>07<span class="ct">太宗之死与《帝范》：留下的是制度还是一句话</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M03</span><div class="ctitle"><div class="t">永徽—武周：从门阀到官僚</div><div class="sub">649—705</div></div><div class="cstat">8/9</div></div><div class="mukou">生产型·均田（松动）</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M03-01 永徽之政：守成的六年｜649—655
+高宗前六年是「贞观的延长线」——直到废王立武"><b>✓</b>01<span class="ct">永徽之政：守成的六年</span></span><span class="chip done" title="M03-02 废王立武：一场皇后人选的政治账｜655
+换皇后打的是关陇：王皇后背后是长孙无忌"><b>✓</b>02<span class="ct">废王立武：一场皇后人选的政治账</span></span><span class="chip done" title="M03-03 《姓氏录》：把门第的谱改成官品的谱｜659
+门第本写在私谱上，武后改成「按官品定姓」——谱从此由朝廷写"><b>✓</b>03<span class="ct">《姓氏录》：把门第的谱改成官品的谱</span></span><span class="chip done" title="M03-04 二圣临朝与北门学士：绕过外朝的第二条公文线｜664—674
+北门学士是「绕过宰相的秘书班子」：多一条通道，也多一个漏洞"><b>✓</b>04<span class="ct">二圣临朝与北门学士：绕过外朝的第二条公文线</span></span><span class="chip done" title="M03-05 废中宗到武周：称帝的程序｜684—690
+从临朝到称帝：改国号、改历、改官名——一整套程序"><b>✓</b>05<span class="ct">废中宗到武周：称帝的程序</span></span><span class="chip done" title="M03-06 酷吏与告密：让恐惧代替考试｜690—697
+酷吏不是失控，是「不必考试就能换人」的选官法"><b>✓</b>06<span class="ct">酷吏与告密：让恐惧代替考试</span></span><span class="chip done" title="M03-07 科举扩员、殿试与武举：选官权的再分配｜691—705
+殿试把师生变成君臣；武举把军事也写进考场"><b>✓</b>07<span class="ct">科举扩员、殿试与武举：选官权的再分配</span></span><span class="chip done" title="M03-08 狄仁杰与神龙政变：武周的收尾｜697—705
+武周倒台的根：没有可继承的制度，只剩被打散的门阀"><b>✓</b>08<span class="ct">狄仁杰与神龙政变：武周的收尾</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M04</span><div class="ctitle"><div class="t">开元：盛世的账</div><div class="sub">705—755</div></div><div class="cstat">8/9</div></div><div class="mukou">生产型·均田→租佃</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M04-01 中宗复位与五王：还旧与失败｜705—710
+复唐不是回到贞观，是功臣与后族的再分配；五王之败在无兵"><b>✓</b>01<span class="ct">中宗复位与五王：还旧与失败</span></span><span class="chip done" title="M04-02 唐隆政变到先天之乱：玄宗怎样拿到朝廷｜710—713
+与太平公主的较量，争的是禁军"><b>✓</b>02<span class="ct">唐隆政变到先天之乱：玄宗怎样拿到朝廷</span></span><span class="chip done" title="M04-03 开元初的「经世」：姚崇十事｜713—720
+十事是一张清单：先定谁能进中枢，再谈别的"><b>✓</b>03<span class="ct">开元初的「经世」：姚崇十事</span></span><span class="chip done" title="M04-04 宇文融括户：把逃户重新写进册｜721—724
+括户是「给逃户一张新户纸」：国家让一点利，换回一本册"><b>✓</b>04<span class="ct">宇文融括户：把逃户重新写进册</span></span><span class="chip done" title="M04-05 十节度经略使：兵放到边上｜733—742
+边兵从轮戍变常驻：节度使手里聚起兵、粮、财三样"><b>✓</b>05<span class="ct">十节度经略使：兵放到边上</span></span><span class="chip done" title="M04-06 户籍再编与「天下户数」的高点｜748—752
+天宝年间户口达到册子的最高点：此后一乱，册子再没这么满"><b>✓</b>06<span class="ct">户籍再编与「天下户数」的高点</span></span><span class="chip done" title="M04-07 天宝的财政：和籴、漕运与钱的缺口｜742—750
+田册收不回定额，只好向流通环节要钱"><b>✓</b>07<span class="ct">天宝的财政：和籴、漕运与钱的缺口</span></span><span class="chip done" title="M04-08 怛罗斯、南诏与安禄山的坐大｜751—755
+外线三挫消耗了中央的兵：外头一紧，里头的兵就压不住"><b>✓</b>08<span class="ct">怛罗斯、南诏与安禄山的坐大</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M05</span><div class="ctitle"><div class="t">天宝—安史</div><div class="sub">755—763</div></div><div class="cstat">6/7</div></div><div class="mukou">生产型·藩镇（河北）</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M05-01 安禄山起兵：三镇之兵为什么听他的｜755
+他手里的不是兵，是三镇的秩、粮、升迁——牙兵成了私兵"><b>✓</b>01<span class="ct">安禄山起兵：三镇之兵为什么听他的</span></span><span class="chip done" title="M05-02 洛阳—潼关—马嵬—灵武：半年里朝廷搬了两次｜756
+潼关一失，玄宗西走、肃宗北走：两个朝廷各打各的"><b>✓</b>02<span class="ct">洛阳—潼关—马嵬—灵武：半年里朝廷搬了两次</span></span><span class="chip done" title="M05-03 朔方兵与回纥：买来的兵与叫得动的兵｜756—757
+一个给名义，一个给钱：平叛的两只手"><b>✓</b>03<span class="ct">朔方兵与回纥：买来的兵与叫得动的兵</span></span><span class="chip done" title="M05-04 相州之败与史思明复起｜758—761
+九节度相州之败：没有统一指挥，兵多也无用"><b>✓</b>04<span class="ct">相州之败与史思明复起</span></span><span class="chip done" title="M05-05 河北降将的留任：安史之乱的结算｜762—763
+「以贼为兵」换来和平，也留下了藩镇"><b>✓</b>05<span class="ct">河北降将的留任：安史之乱的结算</span></span><span class="chip done" title="M05-06 安史之乱的总账：人口、户口与财政｜755—763
+册上的人少了：不是死得多，是「不在册」的人多了"><b>✓</b>06<span class="ct">安史之乱的总账：人口、户口与财政</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M06</span><div class="ctitle"><div class="t">两税法与财政国家</div><div class="sub">763—805</div></div><div class="cstat">8/9</div></div><div class="mukou">生产型·两税＋专卖</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M06-01 代宗朝的「姑息」：不编户，先收钱｜763—779
+不编户、只收钱：向藩镇要贡，向江南要税"><b>✓</b>01<span class="ct">代宗朝的「姑息」：不编户，先收钱</span></span><span class="chip done" title="M06-02 刘晏理财：盐、漕、常平｜763—780
+国家当商人：赚流通中的差，不再只盯田亩"><b>✓</b>02<span class="ct">刘晏理财：盐、漕、常平</span></span><span class="chip done" title="M06-03 杨炎两税法：以见居为簿，以贫富为差｜780
+换的是凭据：从「人丁」换到「资产」——国家第一次不管你是谁"><b>✓</b>03<span class="ct">杨炎两税法：以见居为簿，以贫富为差</span></span><span class="chip done" title="M06-04 四王二帝与泾原兵变：中央的兵从哪来｜781—784
+中央兵不够只能借：借兵的代价，是再交出一点税权"><b>✓</b>04<span class="ct">四王二帝与泾原兵变：中央的兵从哪来</span></span><span class="chip done" title="M06-05 神策军与宦官：财政的另一半｜784—796
+神策军的粮在宦官手里：有钱的兵才听你的"><b>✓</b>05<span class="ct">神策军与宦官：财政的另一半</span></span><span class="chip done" title="M06-06 「摊逃」与逃户：两税法下的新逃户｜780—805
+一户逃，税摊给邻居：新税制自己制造新逃户"><b>✓</b>06<span class="ct">「摊逃」与逃户：两税法下的新逃户</span></span><span class="chip done" title="M06-07 漕运与江南：帝国的钱袋在扬州｜780—805
+关中的兵靠江南养：漕额是朝廷的呼吸"><b>✓</b>07<span class="ct">漕运与江南：帝国的钱袋在扬州</span></span><span class="chip done" title="M06-08 永贞革新：想动的不是藩镇，是宦官与宫市｜805
+二王八司马的改革对象是内廷：碰了内廷的钱袋，撑不过几个月"><b>✓</b>08<span class="ct">永贞革新：想动的不是藩镇，是宦官与宫市</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M07</span><div class="ctitle"><div class="t">元和中兴—会昌</div><div class="sub">805—846</div></div><div class="cstat">6/7</div></div><div class="mukou">生产型·两税＋藩镇</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M07-01 宪宗削藩（一）：先打小的｜806—814
+先拿最容易的立规矩：西川、镇海、淮西前奏"><b>✓</b>01<span class="ct">宪宗削藩（一）：先打小的</span></span><span class="chip done" title="M07-02 淮西之战：雪夜入蔡州｜815—817
+打了四年：证明打藩镇的成本高到要掏空国库"><b>✓</b>02<span class="ct">淮西之战：雪夜入蔡州</span></span><span class="chip done" title="M07-03 河朔归顺与「元和中兴」的顶｜818—820
+用「赦」换「名」，用「名」换「税」：归顺是名义的"><b>✓</b>03<span class="ct">河朔归顺与「元和中兴」的顶</span></span><span class="chip done" title="M07-04 长庆销兵与甘露之变：宦官问题的爆发｜821—835
+甘露之变：皇帝想杀宦官而失败——京兵在宦官手里"><b>✓</b>04<span class="ct">长庆销兵与甘露之变：宦官问题的爆发</span></span><span class="chip done" title="M07-05 会昌灭佛与武宗朝财政｜840—846
+灭佛不是信仰之争，是把寺院的人口与土地收回册子"><b>✓</b>05<span class="ct">会昌灭佛与武宗朝财政</span></span><span class="chip done" title="M07-06 四十年三场仗的账：削藩、销兵、灭佛｜805—846
+三件事同一个方向：把散出去的兵、钱、人收回中央"><b>✓</b>06<span class="ct">四十年三场仗的账：削藩、销兵、灭佛</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M08</span><div class="ctitle"><div class="t">晚唐崩解</div><div class="sub">846—907</div></div><div class="cstat">7/8</div></div><div class="mukou">生产型·庄园＋两税</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M08-01 大中之治：回光返照的十年｜846—859
+复佛、修史、限僧：能收的都收回来，但根已经烂了"><b>✓</b>01<span class="ct">大中之治：回光返照的十年</span></span><span class="chip done" title="M08-02 安南、南诏与徐泗：三条边同时冒火｜859—868
+南诏与安南的仗，用掉了中央最后一支机动兵"><b>✓</b>02<span class="ct">安南、南诏与徐泗：三条边同时冒火</span></span><span class="chip done" title="M08-03 庞勋之乱：戍卒回家的路｜868—869
+桂林戍卒因逾期而反：一次兵的怨气，点燃半个帝国"><b>✓</b>03<span class="ct">庞勋之乱：戍卒回家的路</span></span><span class="chip done" title="M08-04 黄巢：一个不第举子的路｜875—880
+起初只是一支流动的武装——流动的武装不靠地盘，靠抢"><b>✓</b>04<span class="ct">黄巢：一个不第举子的路</span></span><span class="chip done" title="M08-05 入长安与「平黄巢」的代价｜880—884
+平黄巢借的是沙陀、朱温：朝廷从此调不动他们"><b>✓</b>05<span class="ct">入长安与「平黄巢」的代价</span></span><span class="chip done" title="M08-06 沙陀、朱温、李克用：新军阀的三角｜885—897
+平叛的将军成了新藩镇：唐的兵变成了私兵"><b>✓</b>06<span class="ct">沙陀、朱温、李克用：新军阀的三角</span></span><span class="chip done" title="M08-07 白马驿与朱温代唐｜897—907
+唐不是被灭，是被「继承」：藩镇把皇帝的位置也收进自己账本"><b>✓</b>07<span class="ct">白马驿与朱温代唐</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M09</span><div class="ctitle"><div class="t">五代：兵说话</div><div class="sub">907—960</div></div><div class="cstat">7/8</div></div><div class="mukou">生产型·藩镇屯田</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M09-01 后梁：朱温的开国与失控｜907—923
+梁只有半壁：他杀的不是敌，是自己人"><b>✓</b>01<span class="ct">后梁：朱温的开国与失控</span></span><span class="chip done" title="M09-02 后唐：沙陀李氏与「兴教门」｜923—936
+后唐一度最强，也最先证明「藩镇能拥立」"><b>✓</b>02<span class="ct">后唐：沙陀李氏与「兴教门」</span></span><span class="chip done" title="M09-03 石敬瑭与燕云：用十六州换一个皇帝｜936—946
+割燕云十六州，是中原最后一次「用土地买兵」"><b>✓</b>03<span class="ct">石敬瑭与燕云：用十六州换一个皇帝</span></span><span class="chip done" title="M09-04 契丹入汴与「打草谷」｜947—951
+契丹入汴守不住：抢掠不是统治"><b>✓</b>04<span class="ct">契丹入汴与「打草谷」</span></span><span class="chip done" title="M09-05 郭威与柴荣：把兵重新绑在税上｜951—959
+先整军、再清田、再平税——给宋打样"><b>✓</b>05<span class="ct">郭威与柴荣：把兵重新绑在税上</span></span><span class="chip done" title="M09-06 世宗灭佛、北伐与「十年」的遗产｜955—959
+灭佛、北伐、治河：把乱世的钱与兵收拢"><b>✓</b>06<span class="ct">世宗灭佛、北伐与「十年」的遗产</span></span><span class="chip done" title="M09-07 五代的结构：兵—税—权的三段循环｜907—960
+五代不是「乱」，是「枪杆子开册子」的顶——下一幕把它翻回来"><b>✓</b>07<span class="ct">五代的结构：兵—税—权的三段循环</span></span><span class="mu done">幕级件 ✓</span></div></div><div class="card"><div class="chead"><span class="mno">M10</span><div class="ctitle"><div class="t">十国与南方</div><div class="sub">907—960</div></div><div class="cstat">5/6</div></div><div class="mukou">生产型·庄园＋海贸</div><div class="bar"><i style="width:100.0%"></i></div><div class="chips"><span class="chip done" title="M10-01 吴—南唐：江淮的富庶从哪来｜907—960
+吴与南唐的富，是「少养军」换来的"><b>✓</b>01<span class="ct">吴—南唐：江淮的富庶从哪来</span></span><span class="chip done" title="M10-02 吴越：修海塘、通海商的钱家｜907—960
+把海当田种：海塘与市舶就是它的财政"><b>✓</b>02<span class="ct">吴越：修海塘、通海商的钱家</span></span><span class="chip done" title="M10-03 前蜀—后蜀：天府之国的税与诗｜907—960
+四川的割据靠地理：关起门来就能收"><b>✓</b>03<span class="ct">前蜀—后蜀：天府之国的税与诗</span></span><span class="chip done" title="M10-04 南汉：岭南的市舶与「不臣」｜917—960
+市舶收入让一个小朝廷也能长久"><b>✓</b>04<span class="ct">南汉：岭南的市舶与「不臣」</span></span><span class="chip done" title="M10-05 闽与楚：小国的「保境安民」｜909—951
+小国活法：向中原称臣，向邻国通商，向内轻税"><b>✓</b>05<span class="ct">闽与楚：小国的「保境安民」</span></span><span class="mu done">幕级件 ✓</span></div></div>
+</div>
+</details>
+
+<div class="two">
+  <div class="panel">
+    <h3 style="margin-bottom:10px">最 近 提 交</h3>
+    <ol class="log"><li><code>99dcc0a 部六 M11 幕级件 落盘（全部 159 件完）</code></li><li><code>d8e2fb1 部六 M11-06 脱脱与新钞 落盘</code></li><li><code>f96cbc4 部六 M11-07 至正十一年 落盘</code></li><li><code>a31c513 部六 M11-05 延祐复科举与伯颜乱政 落盘</code></li><li><code>833953b 部六 M11-04 皇位继承的混乱 落盘</code></li><li><code>a501996 部六 M11-02 行省达鲁花赤与汉法 落盘</code></li><li><code>445e82f 部六 M11-03 阿合马桑哥 收尾校订</code></li><li><code>b0d33dd 部六 M11-03 阿合马桑哥 落盘</code></li><li><code>624ca3c 部六 M10 幕级件 落盘</code></li><li><code>aad0058 部六 M11-01 灭宋 落盘</code></li><li><code>55cdad2 部六 M10-06 至元建制与国号 落盘</code></li><li><code>dc001a3 部六 M10-05 忽必烈即位与李璮之乱 落盘</code></li><li><code>1de8a37 部六 M10-04 蒙哥与忽必烈 落盘</code></li><li><code>557f5d6 部六 M10-03 灭金与汉地世侯 落盘</code></li></ol>
+  </div>
+  <div class="panel">
+    <h3>口 径 与 边 界</h3>
+    <p class="note"><b>计数口径：</b>一件＝一个 <code>.md</code> 正文文件（第 N 幕第 M 子幕一篇；幕级件为 <code>部X_MNN_幕级件.md</code>）。全工程 159 件＝部五 80 件（70 子幕＋10 幕级件）＋部六 79 件（68 子幕＋11 幕级件）。</p>
+    <p class="note" style="margin-top:8px"><b>状态口径：</b>✓＝已单文件提交；…＝稿已落盘待复核或正在压字；○＝未开写。主会话每完成一件，跑 <code>_qc/check.py</code>（0 FAIL）、核字数与体例、单文件 commit（<b>只写不推</b>）。</p>
+    <p class="note" style="margin-top:8px"><b>页的生成：</b>本页为静态快照（脚本扫描目录＋git 状态生成），刷新浏览器不会变；需要更新时向主会话说一声「刷新看板」即可重生成。</p>
+  </div>
+</div>
+
+<footer>
+  <span>唯物辩证法写史工程 · 进度看板（部五＋部六）</span>
+  <span>生成于 2026-12-27 14:06 ｜ 数据源：articles/ 目录 ＋ git 状态</span>
+</footer>
+
+</div>
+</body>
+</html>
