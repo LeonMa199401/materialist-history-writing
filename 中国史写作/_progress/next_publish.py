@@ -11,8 +11,9 @@
 
 规则：
   顺序   = 逐幕：先该幕幕级件（01_幕级件/Mxx_*.md，幕之母本，先行），再该幕子幕（13 工程 01_子幕总表_117子幕.md 行序）
-  已上线 = articles/部四_魏晋南北朝/MYY_<幕名>/部四_<code>_*.md（子幕）
-           或 …/部四_Mxx_幕级件.md（幕级件）存在
+  已上线 = GitHub 远端 main 树里存在 articles/部四_魏晋南北朝/MYY_<幕名>/部四_<code>_<short>.md
+           或 …/部四_Mxx_幕级件.md（2026-12-29 改：以远端为准，不看本地文件是否存在）
+  暂缓   = 每次运行重写《部四上线暂缓清单.txt》（未出现在远端的部四正文），供 push_api.py 整树推送时跳过
   源稿   = 分幕深析层/13_魏晋南北朝工程/02_子幕正文/<M01_01_...>.md（子幕）
            分幕深析层/13_魏晋南北朝工程/01_幕级件/M01_汉末州郡化.md（幕级件）
 """
@@ -21,6 +22,8 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent          # 中国史写作/_progress
@@ -33,6 +36,7 @@ ZB = WS / "分幕深析层" / "13_魏晋南北朝工程" / "01_子幕总表_117�
 OUT_DIR = WROOT / "articles"       # 仓库根 articles（部 → 幕 两层文件夹）
 BU_DIR = OUT_DIR / "部四_魏晋南北朝"
 PROG = HERE / "部四上线进度.md"
+HOLD = HERE / "部四上线暂缓清单.txt"
 REF_SUPP = HERE / "部四幕级件_参考信息补"        # M12.md / M13.md：体例变例的幕级件补「参考信息」章用
 CHK = WROOT / "_qc" / "check.py"
 BAD = ("\u8001\u90ed", "\u9053\u957f", "民间讲者", "星雨", "锐哥", "面包人", "皮卡玖", "sswww", "风起地")  # 前两项为原稿两处个人称谓（转义写出，公开仓库不显式出现）
@@ -101,10 +105,39 @@ def read_seq():
     return seq
 
 
-def published_of(it):
-    if it["kind"] == "幕级件":
-        return sorted(OUT_DIR.glob("部四_*/*/部四_%s_幕级件.md" % it["code"]))
-    return sorted(OUT_DIR.glob("部四_*/*/部四_%s_*.md" % it["code"]))
+def gh(method, endpoint):
+    last = None
+    for _ in range(3):
+        r = subprocess.run(["gh", "api", "--method", method, endpoint],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode == 0:
+            return json.loads(r.stdout) if r.stdout.strip() else None
+        last = r.stderr.strip()[:300]
+        time.sleep(2)
+    raise RuntimeError("gh api %s %s 失败：%s" % (method, endpoint, last))
+
+
+def remote_tree_paths():
+    """远端 GitHub main 树里的 blob 路径集合（「已上线」的唯一判据）。"""
+    url = subprocess.run(["git", "-C", str(WROOT), "remote", "get-url", "origin"],
+                         capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", url)
+    if not m:
+        raise SystemExit("找不到 GitHub remote（origin）：%s" % url)
+    d = gh("GET", "repos/%s/%s/git/trees/main?recursive=1" % (m.group(1), m.group(2)))
+    if d.get("truncated"):
+        raise SystemExit("远端 git 树被截断（truncated）")
+    return {x["path"] for x in d.get("tree", []) if x.get("type") == "blob"}
+
+
+def write_hold(seq, tree):
+    """写部四上线暂缓清单：所有尚未出现在远端 main 树上的部四正文，整树推送一律跳过。"""
+    held = [it["repo_path"] for it in seq if it["repo_path"] not in tree]
+    L = ["# 部四上线暂缓清单（自动生成：中国史写作/_progress/next_publish.py）",
+         "# 作用：整树推送（_tools/push_api.py）跳过本清单列出的路径，避免把本地已生成但尚未到期的部四件一次推上 GitHub。",
+         "# 判据：远端 GitHub main 树里是否已有该文件（不是本地文件是否存在）。",
+         "# 生成：%s ｜ 暂缓 %d 篇" % (datetime.date.today().isoformat(), len(held))] + held
+    HOLD.write_bytes(("\n".join(L) + "\n").encode("utf-8"))
 
 
 def fill_paths(it):
@@ -123,20 +156,22 @@ def fill_paths(it):
 
 
 def scan():
+    """已上线 = 远端 GitHub main 树里已有该件（2026-12-29 改：不再看本地文件是否存在，
+    否则本地一次生成全部 130 篇源稿后会被误判为「已全部上线」，导致停推）。"""
     seq = read_seq()
-    pub = [it for it in seq if published_of(it)]
-    nxt = None
     for it in seq:
-        if not published_of(it):
-            fill_paths(it)
-            nxt = it
-            break
-    return seq, pub, nxt
+        fill_paths(it)
+        it["repo_path"] = Path(it["dst"]).relative_to(WROOT).as_posix()
+    tree = remote_tree_paths()
+    pub = [it for it in seq if it["repo_path"] in tree]
+    nxt = next((it for it in seq if it["repo_path"] not in tree), None)
+    return seq, pub, nxt, tree
 
 
 def materialize(code=None, out=None):
     """幕级件上线稿：H1 改写 + v166→v168 + 体例变例补「参考信息」章（若源稿缺）。"""
-    seq, pub, nxt = scan()
+    seq, pub, nxt, tree = scan()
+    write_hold(seq, tree)
     if code is None:
         if not nxt or nxt["kind"] != "幕级件":
             raise SystemExit("--materialize 只做幕级件；当前下一件不是幕级件（%s）" % (nxt["kind"] if nxt else "done"))
@@ -232,7 +267,8 @@ def main():
         materialize(code, out)
         return 0
 
-    seq, pub, nxt = scan()
+    seq, pub, nxt, tree = scan()
+    write_hold(seq, tree)
     out = {"date": datetime.date.today().isoformat(), "total": len(seq), "published": len(pub),
            "next": nxt if nxt else {"done": True}}
     print(json.dumps(out, ensure_ascii=False, indent=1))

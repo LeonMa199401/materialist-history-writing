@@ -64,14 +64,14 @@ def apply_hold(files):
     """
     prog = ROOT / "中国史写作" / "_progress"
     notes = []
-    hold = prog / "部八上线暂缓清单.txt"
-    if hold.exists():
+    # 逐日上线暂缓清单（部八、部四等，每个文件都是一行一个仓库相对路径）
+    for hold in sorted(prog.glob("*上线暂缓清单.txt")):
         held = {l.strip() for l in hold.read_text(encoding="utf-8").splitlines()
                 if l.strip() and not l.startswith("#")}
         n = sum(1 for p in files if p in held)
         files = [p for p in files if p not in held]
         if n:
-            notes.append("暂缓 %d 件（见 中国史写作/_progress/部八上线暂缓清单.txt）" % n)
+            notes.append("暂缓 %d 件（见 中国史写作/_progress/%s）" % (n, hold.name))
     dhold = prog / "暂缓上线_目录.txt"
     if dhold.exists():
         prefs = [l.strip().replace("\\", "/") for l in dhold.read_text(encoding="utf-8").splitlines()
