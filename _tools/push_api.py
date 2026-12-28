@@ -9,8 +9,15 @@
 用法（在本仓库根目录）：
     python _tools/push_api.py                 # 用最近一次 commit 的说明
     python _tools/push_api.py "说明文字"        # 指定说明
+
+★ 2026-12-29 改造（增量）：原版每次把全部文件重传一遍 blob 再一次性建全量树，
+  633 个文件时耗时约 20 分钟，且 git/trees 单次 600+ 条目偶发 422「request timed out」。
+  现改为：读远端 main 现有树 → 只上传新增／改动的 blob → 以 base_tree 增量建树
+  （删除项 sha=null）；若增量建树仍失败，退回自底向上按目录分块建树。
+  暂缓规则（部八上线暂缓清单.txt ／ 暂缓上线_目录.txt）不变。
 """
 import base64
+import hashlib
 import json
 import re
 import subprocess
@@ -19,6 +26,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+OWNER = REPO = None
 
 
 def run(cmd):
@@ -40,6 +48,10 @@ def gh(method, endpoint, payload=None):
 
 def b64(b):
     return base64.b64encode(b).decode("ascii")
+
+
+def blob_sha(data):
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
 
 
 def apply_hold(files):
@@ -72,13 +84,50 @@ def apply_hold(files):
     return files, notes
 
 
+def create_tree(entries, base_tree=None):
+    payload = {"tree": entries}
+    if base_tree:
+        payload["base_tree"] = base_tree
+    last = None
+    for i in range(3):
+        try:
+            return gh("POST", "repos/%s/%s/git/trees" % (OWNER, REPO), payload)
+        except RuntimeError as e:
+            last = e
+            print("  tree POST 失败（第 %d 次）：%s" % (i + 1, str(e)[:160]))
+    raise last
+
+
+def create_tree_chunked(shas):
+    """自底向上按目录分块建树（兜底：单次建树请求过大被 422 时用）。"""
+    def build(prefix):
+        files_here, dirs_here = [], set()
+        for p in shas:
+            if not p.startswith(prefix):
+                continue
+            rest = p[len(prefix):]
+            if "/" in rest:
+                dirs_here.add(rest.split("/", 1)[0])
+            else:
+                files_here.append(rest)
+        ents = [{"path": f, "mode": "100644", "type": "blob", "sha": shas[prefix + f]}
+                for f in sorted(files_here)]
+        for d in sorted(dirs_here):
+            ents.append({"path": d, "mode": "040000", "type": "tree",
+                         "sha": build(prefix + d + "/")})
+        return create_tree(ents)["sha"]
+    return build("")
+
+
 def main():
+    global OWNER, REPO
     url = run(["git", "-C", str(ROOT), "remote", "get-url", "origin"]).stdout.strip()
     m = re.search(r"github\.com[:/]([^/]+)/([^/]+?)(?:\.git)?$", url)
     if not m:
         print("找不到 GitHub remote（origin）：", url)
         return 2
     owner, repo = m.group(1), m.group(2)
+    OWNER, REPO = owner, repo
 
     message = sys.argv[1] if len(sys.argv) > 1 else \
         run(["git", "-C", str(ROOT), "log", "-1", "--pretty=%B"]).stdout.strip()
@@ -105,17 +154,41 @@ def main():
         gh("PUT", "repos/%s/%s/contents/README.md" % (owner, repo),
            {"message": message, "content": b64(readme.read_bytes()), "branch": "main"})
     head = gh("GET", "repos/%s/%s/git/ref/heads/main" % (owner, repo))["object"]["sha"]
+    base_commit = gh("GET", "repos/%s/%s/git/commits/%s" % (owner, repo, head))
+    base_tree = base_commit["tree"]["sha"]
+    rt = gh("GET", "repos/%s/%s/git/trees/%s?recursive=1" % (owner, repo, base_tree))
+    remote = {e["path"]: e["sha"] for e in rt["tree"] if e["type"] == "blob"}
 
-    tree = []
+    local = {}
     for path in files:
+        local[path] = blob_sha((ROOT / path).read_bytes())
+
+    changed = [p for p in files if remote.get(p) != local[p]]
+    deleted = [p for p in remote if p not in local]
+    if not changed and not deleted:
+        print("无改动（远端 main 树已与本地跟踪文件一致）｜files %d" % len(files))
+        return 0
+
+    entries = []
+    for path in changed:
         blob = gh("POST", "repos/%s/%s/git/blobs" % (owner, repo),
                   {"content": b64((ROOT / path).read_bytes()), "encoding": "base64"})
-        tree.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
-    t = gh("POST", "repos/%s/%s/git/trees" % (owner, repo), {"tree": tree})
+        entries.append({"path": path, "mode": "100644", "type": "blob", "sha": blob["sha"]})
+    for path in deleted:
+        entries.append({"path": path, "mode": "100644", "type": "blob", "sha": None})
+
+    try:
+        t = create_tree(entries, base_tree=base_tree)
+        tree_sha = t["sha"]
+    except RuntimeError:
+        print("增量建树失败，退回分块全量建树")
+        tree_sha = create_tree_chunked(local)
+
     c = gh("POST", "repos/%s/%s/git/commits" % (owner, repo),
-           {"message": message, "tree": t["sha"], "parents": [head]})
+           {"message": message, "tree": tree_sha, "parents": [head]})
     gh("PATCH", "repos/%s/%s/git/refs/heads/main" % (owner, repo), {"sha": c["sha"]})
-    print("pushed %s/%s | commit %s | files %d" % (owner, repo, c["sha"], len(tree)))
+    print("pushed %s/%s | commit %s | files %d（改动 %d／删除 %d）" % (
+        owner, repo, c["sha"], len(files), len(changed), len(deleted)))
     print("https://github.com/%s/%s" % (owner, repo))
     return 0
 
