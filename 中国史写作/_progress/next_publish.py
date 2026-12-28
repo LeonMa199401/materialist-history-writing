@@ -130,9 +130,11 @@ def remote_tree_paths():
     return {x["path"] for x in d.get("tree", []) if x.get("type") == "blob"}
 
 
-def write_hold(seq, tree):
-    """写部四上线暂缓清单：所有尚未出现在远端 main 树上的部四正文，整树推送一律跳过。"""
-    held = [it["repo_path"] for it in seq if it["repo_path"] not in tree]
+def write_hold(seq, tree, extra_ok=()):
+    """写部四上线暂缓清单：所有尚未出现在远端 main 树上的部四正文，整树推送一律跳过。
+    extra_ok：本次已质检通过、正要随本轮推送上线的 repo_path（--write 时放行，勿把新篇自己挡住）。"""
+    extra_ok = set(extra_ok)
+    held = [it["repo_path"] for it in seq if it["repo_path"] not in tree and it["repo_path"] not in extra_ok]
     L = ["# 部四上线暂缓清单（自动生成：中国史写作/_progress/next_publish.py）",
          "# 作用：整树推送（_tools/push_api.py）跳过本清单列出的路径，避免把本地已生成但尚未到期的部四件一次推上 GitHub。",
          "# 判据：远端 GitHub main 树里是否已有该文件（不是本地文件是否存在）。",
@@ -274,6 +276,7 @@ def main():
     print(json.dumps(out, ensure_ascii=False, indent=1))
 
     if "--write" in sys.argv:
+        write_hold(seq, tree, extra_ok={nxt["repo_path"]} if nxt else ())
         nsub = len([x for x in seq if x["kind"] == "子幕"])
         nmu = len(seq) - nsub
         psub = len([x for x in pub if x["kind"] == "子幕"])

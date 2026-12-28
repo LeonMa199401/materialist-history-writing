@@ -140,8 +140,10 @@ def main():
         print("没有已跟踪文件")
         return 2
 
-    # 暂缓过滤（部八逐日上线清单 ＋ 目录前缀暂缓）：整树推送跳过这些路径
+    # 暂缓过滤（部八逐日上线清单 ＋ 部四逐日上线清单 ＋ 目录前缀暂缓）：整树推送跳过这些路径
+    all_tracked = list(files)
     files, notes = apply_hold(files)
+    held_set = set(all_tracked) - set(files)
     for n in notes:
         print(n)
     if not files:
@@ -164,7 +166,8 @@ def main():
         local[path] = blob_sha((ROOT / path).read_bytes())
 
     changed = [p for p in files if remote.get(p) != local[p]]
-    deleted = [p for p in remote if p not in local]
+    # 暂缓项只是「本轮不动」，绝不因被过滤而当成删除（否则会把远端已上线的暂缓目录文件删掉）
+    deleted = [p for p in remote if p not in local and p not in held_set]
     if not changed and not deleted:
         print("无改动（远端 main 树已与本地跟踪文件一致）｜files %d" % len(files))
         return 0
