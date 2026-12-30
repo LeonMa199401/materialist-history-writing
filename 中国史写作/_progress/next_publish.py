@@ -171,7 +171,8 @@ def scan():
 
 
 def materialize(code=None, out=None):
-    """幕级件上线稿：H1 改写 + v166→v168 + 体例变例补「参考信息」章（若源稿缺）。"""
+    """幕级件上线稿：优先以仓库根 articles 本地现稿为底（保留已补「## 导言」等修订）；
+    本地缺稿才回退 13 工程源稿。只改 H1 归一与 v166→v168、缺参考信息则补；一律 LF 写盘。"""
     seq, pub, nxt, tree = scan()
     write_hold(seq, tree)
     if code is None:
@@ -183,24 +184,30 @@ def materialize(code=None, out=None):
         if not cand:
             raise SystemExit("找不到幕级件：%s" % code)
         it = fill_paths(dict(cand[0]))
-    src = Path(it["src"])
-    t = src.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    dst = Path(out) if out else Path(it["dst"])
+    local = Path(it["dst"])
+    if local.exists():
+        t = local.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        base = "本地现稿（保留导言）"
+    else:
+        src = Path(it["src"])
+        t = src.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        base = "13 工程源稿"
     lines = t.split("\n")
     m = re.match(r"^# 第(\d+)幕·(.+)：幕导言与幕级横剖\s*$", lines[0])
     if m:
         lines[0] = "# 部四·第%s幕·%s：幕级件" % (m.group(1), m.group(2))
-    else:
-        print("WARN: 源稿 H1 非标准式样，未改写：", lines[0][:60], file=sys.stderr)
     t = "\n".join(lines).replace("v166", "v168")
     if "## 参考信息" not in t:
         add = REF_SUPP / (it["code"] + ".md")
         if not add.exists():
             raise SystemExit("源稿缺「参考信息」章，且没有补件：%s" % add)
         t = t.rstrip("\n") + "\n\n" + add.read_bytes().decode("utf-8").strip() + "\n"
-    dst = Path(out) if out else Path(it["dst"])
+    t = t.replace("\r\n", "\n")
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(t.encode("utf-8"))
-    print("MATERIALIZED %s | %s | %d 字节" % (it["code"], dst, len(t.encode("utf-8"))))
+    print("MATERIALIZED %s | %s | %d 字节 | 底本：%s | 导言：%s" % (
+        it["code"], dst, len(t.encode("utf-8")), base, ("有" if "## 导言" in t else "无")))
     return dst
 
 

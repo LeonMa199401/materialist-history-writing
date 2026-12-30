@@ -1,0 +1,122 @@
+[
+ {
+  "key": "S1_部一上",
+  "n": 66,
+  "first": "1-1-1",
+  "last": "1-9-m",
+  "lines": 608,
+  "bytes": 130934,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S1_部一上_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S1_部一上.md"
+ },
+ {
+  "key": "S2_部一下",
+  "n": 79,
+  "first": "1-10-1",
+  "last": "1-19-m",
+  "lines": 732,
+  "bytes": 163186,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S2_部一下_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S2_部一下.md"
+ },
+ {
+  "key": "S3_部二",
+  "n": 85,
+  "first": "2-1-1",
+  "last": "2-11-m",
+  "lines": 786,
+  "bytes": 174438,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S3_部二_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S3_部二.md"
+ },
+ {
+  "key": "S4_部三",
+  "n": 112,
+  "first": "3-1-1",
+  "last": "3-17-m",
+  "lines": 1024,
+  "bytes": 229534,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S4_部三_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S4_部三.md"
+ },
+ {
+  "key": "S5a_部四上",
+  "n": 50,
+  "first": "4-1-1",
+  "last": "4-5-m",
+  "lines": 505,
+  "bytes": 141421,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S5a_部四上_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S5a_部四上.md"
+ },
+ {
+  "key": "S5b_部四下",
+  "n": 80,
+  "first": "4-6-1",
+  "last": "4-13-m",
+  "lines": 857,
+  "bytes": 236360,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S5b_部四下_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S5b_部四下.md"
+ },
+ {
+  "key": "S6_部五",
+  "n": 80,
+  "first": "5-1-1",
+  "last": "5-10-m",
+  "lines": 755,
+  "bytes": 164036,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S6_部五_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S6_部五.md"
+ },
+ {
+  "key": "S7_部六",
+  "n": 79,
+  "first": "6-1-1",
+  "last": "6-11-m",
+  "lines": 725,
+  "bytes": 193859,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S7_部六_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S7_部六.md"
+ },
+ {
+  "key": "S8_部七上",
+  "n": 93,
+  "first": "7-1-1",
+  "last": "7-13-m",
+  "lines": 966,
+  "bytes": 250965,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S8_部七上_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S8_部七上.md"
+ },
+ {
+  "key": "S9_部七中",
+  "n": 103,
+  "first": "7-14-1",
+  "last": "7-27-m",
+  "lines": 1047,
+  "bytes": 300537,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S9_部七中_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S9_部七中.md"
+ },
+ {
+  "key": "S10_部七下",
+  "n": 96,
+  "first": "7-28-1",
+  "last": "7-40-m",
+  "lines": 967,
+  "bytes": 306019,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S10_部七下_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S10_部七下.md"
+ },
+ {
+  "key": "S11_部八",
+  "n": 66,
+  "first": "8-1-1",
+  "last": "8-9-m",
+  "lines": 608,
+  "bytes": 158725,
+  "ddC": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\dedup\\C_S11_部八_相关40b.md",
+  "out": "D:/WorkBuddy/网络互喷/唯物辩证法写史工程/蒸馏2\\cand\\S11_部八.md"
+ }
+]
